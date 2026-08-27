@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>萌宠会 · 用户端 APP 原型</title>
+<style>
+  :root{
+    --orange:#FF8A5B;--orange-d:#F4733A;--mint:#4ECDC4;--mint-d:#2FB3AA;
+    --yellow:#FFD166;--cream:#FFF9F4;--card:#fff;--ink:#3A3531;--ink-2:#6B635C;
+    --line:#F0E6DD;--green:#52C41A;--red:#FF6B6B;--blue:#5B8DEF;
+    --shadow:0 10px 30px rgba(244,115,58,.12);--radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F3ECE6;color:var(--ink);display:flex;justify-content:center;padding:24px 12px;min-height:100vh}
+  /* phone */
+  .phone{width:390px;max-width:100%;background:#fff;border:8px solid #2b2622;border-radius:42px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden;position:relative;display:flex;flex-direction:column;height:840px}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:26px;background:#2b2622;border-radius:0 0 16px 16px;z-index:30}
+  .statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--orange),var(--yellow));position:relative;z-index:20}
+  .screen{flex:1;overflow:auto;background:var(--cream)}
+  .screen::-webkit-scrollbar{display:none}
+  /* login */
+  .login{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 34px;background:linear-gradient(160deg,#FFE9DC,#E6F7F5)}
+  .login .big{font-size:54px;margin-bottom:6px}
+  .login h2{font-size:24px;color:var(--ink);margin-bottom:4px}
+  .login p{color:var(--ink-2);margin-bottom:26px;text-align:center}
+  .lbtn{width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:15px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .lbtn.wx{background:#07C160;color:#fff}
+  .lbtn.qq{background:#12B7F5;color:#fff}
+  .lbtn.sms{background:#fff;color:var(--orange-d);border:1.5px solid var(--orange)}
+  .login .tiny{font-size:12px;color:#aaa;margin-top:10px}
+  /* page */
+  .page{display:none;padding:16px 16px 80px}
+  .page.active{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .phead{padding:8px 4px 12px}
+  .phead h3{font-size:20px}
+  .phead .sub{font-size:13px;color:var(--ink-2)}
+  /* balance card */
+  .bal{background:linear-gradient(135deg,var(--orange),var(--yellow));color:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .bal .k{font-size:13px;opacity:.92}
+  .bal .v{font-size:28px;font-weight:800;margin:2px 0}
+  .bal .row{display:flex;gap:18px;margin-top:8px;font-size:13px}
+  /* pet card */
+  .pet{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+  .pet .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--orange));display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto}
+  .pet .nm{font-weight:800;font-size:16px}
+  .pet .mt{font-size:12px;color:var(--ink-2);margin-top:2px}
+  .pet .arrow{margin-left:auto;color:#ccc;font-size:20px}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}
+  .quick div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
+  .quick .e{font-size:22px;display:block;margin-bottom:4px}
+  /* generic card */
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+  .card h4{font-size:15px;margin-bottom:8px}
+  .btn{background:var(--orange);color:#fff;border:0;border-radius:12px;padding:12px;text-align:center;font-weight:700;cursor:pointer;width:100%;font-size:15px}
+  .btn.mint{background:var(--mint)}
+  .btn.ghost{background:#fff;color:var(--orange-d);border:1.5px solid var(--orange)}
+  .btn.sm{padding:8px;font-size:13px;border-radius:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .row:last-child{border:0}
+  .chip{background:#FFF0E8;color:var(--orange-d);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700}
+  .chip.mint{background:#E6F7F5;color:var(--mint-d)}
+  .chip.warn{background:#FFF4E0;color:#D48806}
+  .chip.due{background:#FFE9E9;color:#E53935}
+  /* health timeline */
+  .ht{border-left:3px solid var(--mint);padding-left:12px;margin:8px 0 14px;position:relative}
+  .ht .dot{position:absolute;left:-8px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--mint)}
+  .ht.due{border-color:var(--red)} .ht.due .dot{background:var(--red)}
+  .ht.warn{border-color:var(--yellow)} .ht.warn .dot{background:var(--yellow)}
+  /* bottom tabs */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:25}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#bbb;cursor:pointer;font-size:11px;font-weight:600}
+  .tab .ic{font-size:21px}
+  .tab.active{color:var(--orange-d)}
+  .tab.active .ic{transform:scale(1.12)}
+  /* modal */
+  .mask{position:absolute;inset:0;background:rgba(58,53,49,.5);display:none;align-items:flex-end;z-index:40}
+  .mask.show{display:flex}
+  .sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:80%;overflow:auto;animation:up .25s}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h4{font-size:17px;margin-bottom:6px}
+  .sheet .x{float:right;font-size:22px;color:#bbb;cursor:pointer}
+  label{display:block;font-size:13px;color:var(--ink-2);margin:12px 0 5px;font-weight:600}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;width:100%;background:#fff}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 4px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+  .seg button.on{border-color:var(--orange);background:#FFF3EC;color:var(--orange-d)}
+  .empty{text-align:center;color:#bbb;padding:26px}
+  .toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;z-index:60;opacity:0;transition:.3s;font-size:13px;font-weight:600;white-space:nowrap}
+  .toast.show{opacity:1}
+  .hint{background:#FFF8EE;border:1px solid #FBE2C0;border-radius:12px;padding:10px 12px;color:#9A6B16;font-size:12.5px;margin-bottom:10px}
+  .remind-banner{background:#FFE9E9;border:1px solid #FFC9C9;border-radius:14px;padding:11px 13px;font-size:13px;color:#E53935;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="statusbar"><span>9:41</span><span>🐾 萌宠会</span><span>📶 🔋</span></div>
+  <div class="screen" id="screen">
+
+    <!-- 登录 -->
+    <div class="login" id="loginView">
+      <div class="big">🐱🐶</div>
+      <h2>萌宠会</h2>
+      <p>您的专属宠物会员管家</p>
+      <button class="lbtn wx" onclick="doLogin('微信')">💬 微信一键登录</button>
+      <button class="lbtn qq" onclick="doLogin('QQ')">🐧 QQ 登录</button>
+      <button class="lbtn sms" onclick="smsLogin()">📱 手机号验证码登录</button>
+      <div class="tiny">登录即表示同意《用户协议》与《隐私政策》</div>
+    </div>
+
+    <!-- 首页/我的宠物 -->
+    <div class="page" id="pg-home">
+      <div class="phead"><h3>我的毛孩子</h3><div class="sub">首页 · 宠物与会员概览</div></div>
+      <div class="bal">
+        <div class="k">会员余额</div><div class="v" id="h-bal">¥0</div>
+        <div class="row" style="border:0;color:#fff">
+          <span>积分 <b id="h-pts">0</b></span><span>累计充值 <b id="h-tot">¥0</b></span>
+        </div>
+      </div>
+      <div id="remindBox"></div>
+      <div class="quick">
+        <div onclick="go('recharge')"><span class="e">💰</span>充值</div>
+        <div onclick="go('book')"><span class="e">📅</span>预约</div>
+        <div onclick="go('msg')"><span class="e">🔔</span>消息</div>
+        <div onclick="go('mine')"><span class="e">👤</span>我的</div>
+      </div>
+      <div id="petList"></div>
+      <button class="btn ghost" onclick="openPet()">+ 添加宠物</button>
+    </div>
+
+    <!-- 宠物档案 -->
+    <div class="page" id="pg-pet">
+      <div class="phead"><h3 id="pp-name">宠物档案</h3><div class="sub">资料 · 健康记录</div></div>
+      <div class="card" id="pp-info"></div>
+      <div class="hint">健康提醒由记录自动计算，例如「距上次驱虫已 3 个月」。</div>
+      <h4 style="margin:6px 0 4px">健康记录</h4>
+      <div id="pp-health"></div>
+      <button class="btn mint" onclick="openHealth()">+ 记录健康</button>
+    </div>
+
+    <!-- 服务预约 -->
+    <div class="page" id="pg-book">
+      <div class="phead"><h3>服务预约</h3><div class="sub">洗澡 / 美容 / 剪毛 / 驱虫 / 疫苗</div></div>
+      <button class="btn" onclick="openBook()">+ 立即预约</button>
+      <h4 style="margin:14px 0 6px">我的预约</h4>
+      <div id="bookList"></div>
+    </div>
+
+    <!-- 充值/消费 -->
+    <div class="page" id="pg-recharge">
+      <div class="phead"><h3>充值 / 消费</h3><div class="sub">在线充值与账单查询</div></div>
+      <div class="bal"><div class="k">当前余额</div><div class="v" id="r-bal">¥0</div></div>
+      <h4 style="margin:4px 0 6px">充值套餐</h4>
+      <div id="pkgList"></div>
+      <h4 style="margin:14px 0 6px">消费记录</h4>
+      <div id="consList"></div>
+    </div>
+
+    <!-- 消息 -->
+    <div class="page" id="pg-msg">
+      <div class="phead"><h3>消息中心</h3><div class="sub">提醒 · 活动 · 系统通知</div></div>
+      <div id="msgList"></div>
+    </div>
+
+    <!-- 我的 -->
+    <div class="page" id="pg-mine">
+      <div class="phead"><h3>我的</h3><div class="sub">会员资料与设置</div></div>
+      <div class="card" id="mine-info"></div>
+      <div class="card" style="padding:6px 4px">
+        <div class="row" onclick="go('home')" style="cursor:pointer"><span>🐶 我的宠物</span><span style="color:#ccc">›</span></div>
+        <div class="row" onclick="goRecharge()" style="cursor:pointer"><span>💰 积分商城</span><span style="color:#ccc">›</span></div>
+        <div class="row" onclick="go('book')" style="cursor:pointer"><span>📅 我的预约</span><span style="color:#ccc">›</span></div>
+        <div class="row" onclick="go('msg')" style="cursor:pointer"><span>🔔 消息设置</span><span style="color:#ccc">›</span></div>
+        <div class="row" style="cursor:pointer" onclick="doLogout()"><span>🚪 退出登录</span><span style="color:#ccc">›</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 底部 Tab -->
+  <div class="tabbar" id="tabbar" style="display:none">
+    <div class="tab active" data-pg="home"><span class="ic">🏠</span>首页</div>
+    <div class="tab" data-pg="book"><span class="ic">📅</span>预约</div>
+    <div class="tab" data-pg="recharge"><span class="ic">💰</span>充值</div>
+    <div class="tab" data-pg="msg"><span class="ic">🔔</span>消息</div>
+    <div class="tab" data-pg="mine"><span class="ic">👤</span>我的</div>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const KEY="petstore_app_v1";
+function seed(){
+  return {
+    member:{name:"张先生",phone:"13800001111",login:"微信",balance:240,points:1360,totalRecharge:500},
+    pets:[
+      {id:1,name:"旺财",breed:"金毛",gender:"公",birthday:"2024-05-01",weight:12,furColor:"金",photo:"🐶"},
+      {id:2,name:"咪咪",breed:"英短",gender:"母",birthday:"2025-03-10",weight:4,furColor:"灰",photo:"🐱"}
+    ],
+    health:[
+      {id:1,petId:1,type:"洗澡",date:"2026-08-10",note:"全身洗护"},
+      {id:2,petId:1,type:"驱虫",date:"2026-05-20",note:"体内外驱虫"},
+      {id:3,petId:1,type:"疫苗",date:"2026-06-01",note:"狂犬疫苗"},
+      {id:4,petId:2,type:"看病",date:"2026-07-15",note:"轻微软便"}
+    ],
+    appointments:[
+      {id:1,petId:1,service:"洗澡",date:"2026-08-30",time:"14:00",note:"约美容",status:"待确认"}
+    ],
+    recharges:[
+      {id:1,amount:500,gift:50,method:"微信",time:"2026-03-12 10:20",status:"成功"}
+    ],
+    consumes:[
+      {id:1,petId:1,item:"洗澡美容",amount:80,method:"余额",balanceAfter:240,points:80,time:"2026-08-20 14:10"},
+      {id:2,petId:1,item:"驱虫",amount:60,method:"余额",balanceAfter:300,points:60,time:"2026-07-18 11:00"}
+    ],
+    products:[
+      {id:1,name:"洗澡优惠券",cost:200,type:"优惠券"},
+      {id:2,name:"美容8折券",cost:500,type:"优惠券"},
+      {id:3,name:"宠物零食大礼包",cost:800,type:"用品"}
+    ],
+    redeems:[],
+    messages:[
+      {id:1,type:"system",title:"欢迎成为萌宠会会员",content:"感谢信任，祝您和毛孩子天天开心～",time:"2026-03-12 10:21",read:true},
+      {id:2,type:"remind",title:"驱虫提醒",content:"您的宠物旺财距上次驱虫已近3个月，请及时驱虫。",time:"2026-08-25 09:00",read:false},
+      {id:3,type:"activity",title:"会员日活动",content:"本周六洗澡买一送一，欢迎预约！",time:"2026-08-23 18:00",read:false}
+    ]
+  };
+}
+let DB=load();let loggedIn=false;let curPet=1;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){return seed();}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function uid(a){return Math.max(0,...a.map(x=>x.id))+1;}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function age(b){if(!b)return"-";const d=new Date(b),t=new Date();let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a+"岁";}
+function yuan(n){return "¥"+(Number(n)||0).toFixed(2).replace(/\.00$/,"");}
+function petName(id){const p=DB.pets.find(x=>x.id===id);return p?p.name:"宠物";}
+
+/* ============ 登录 ============ */
+function doLogin(type){DB.member.login=type;save();enter();toast(type+"登录成功");}
+function smsLogin(){sheet(`<span class="x" onclick="closeSheet()">×</span><h4>手机号验证码登录</h4>
+  <label>手机号</label><input id="s-phone" value="13800001111">
+  <label>验证码</label><input id="s-code" placeholder="请输入验证码">
+  <button class="btn" style="margin-top:16px" onclick="smsGo()">获取验证码并登录</button>
+  <div class="hint" style="margin-top:10px">演示：任意验证码即可登录</div>`);}
+function smsGo(){DB.member.phone=val("s-phone")||DB.member.phone;DB.member.login="短信";save();closeSheet();enter();toast("登录成功");}
+function doLogout(){loggedIn=false;document.getElementById("loginView").style.display="flex";document.getElementById("tabbar").style.display="none";document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));toast("已退出");}
+function enter(){loggedIn=true;document.getElementById("loginView").style.display="none";document.getElementById("tabbar").style.display="flex";go("home");}
+
+/* ============ 导航 ============ */
+function go(pg){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.pg===pg));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("pg-"+pg).classList.add("active");
+  if(pg==="home")renderHome();
+  if(pg==="pet")renderPet();
+  if(pg==="book")renderBook();
+  if(pg==="recharge")renderRecharge();
+  if(pg==="msg")renderMsg();
+  if(pg==="mine")renderMine();
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>go(t.dataset.pg));
+
+/* ============ 首页 ============ */
+function monthsSince(d){if(!d)return 99;const t=new Date(),p=new Date(d);return (t.getFullYear()-p.getFullYear())*12+(t.getMonth()-p.getMonth());}
+function renderHome(){
+  document.getElementById("h-bal").textContent=yuan(DB.member.balance);
+  document.getElementById("h-pts").textContent=DB.member.points;
+  document.getElementById("h-tot").textContent=yuan(DB.member.totalRecharge);
+  // reminders: for each pet, deworm/vaccine/beauty last date
+  let rb="";
+  DB.pets.forEach(p=>{
+    ["驱虫","疫苗","洗澡"].forEach(t=>{
+      const rec=[...DB.health].filter(h=>h.petId===p.id&&h.type===t).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(rec){const m=monthsSince(rec.date);
+        if(t==="驱虫"&&m>=3) rb+=`<div class="remind-banner">⚠️ 您的宠物 <b>${p.name}</b> 距上次驱虫已 ${m} 个月，请及时驱虫。</div>`;
+        if(t==="疫苗"&&m>=6) rb+=`<div class="remind-banner">⚠️ <b>${p.name}</b> 距上次疫苗已 ${m} 个月，建议补打。</div>`;
+        if(t==="洗澡"&&m>=1) rb+=`<div class="remind-banner" style="background:#FFF4E0;border-color:#FBE2C0;color:#D48806">🛁 <b>${p.name}</b> 距上次洗澡已 ${m} 个月，该洗护啦。</div>`;
+      }
+    });
+  });
+  document.getElementById("remindBox").innerHTML=rb;
+  document.getElementById("petList").innerHTML=DB.pets.map(p=>`
+    <div class="pet" onclick="openPetProfile(${p.id})"><div class="av">${p.photo}</div>
+    <div><div class="nm">${p.name}</div><div class="mt">${p.breed} · ${age(p.birthday)} · ${p.weight}kg</div></div>
+    <div class="arrow">›</div></div>`).join("")||`<div class="empty">还没有宠物，点下方添加</div>`;
+}
+
+/* ============ 宠物档案 ============ */
+function openPetProfile(id){curPet=id;go("pet");}
+function renderPet(){
+  const p=DB.pets.find(x=>x.id===curPet);if(!p)return;
+  document.getElementById("pp-name").textContent=p.name+" 的档案";
+  document.getElementById("pp-info").innerHTML=`
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="av" style="width:64px;height:64px;font-size:34px">${p.photo}</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:18px">${p.name}</div>
+      <div style="font-size:13px;color:var(--ink-2)">${p.breed} · ${p.gender} · ${age(p.birthday)}</div></div>
+      <button class="btn sm ghost" onclick="editPet(${p.id})">编辑</button>
+    </div>
+    <div class="row"><span>出生日期</span><b>${p.birthday||"-"}</b></div>
+    <div class="row"><span>体重</span><b>${p.weight} kg</b></div>
+    <div class="row"><span>毛色</span><b>${p.furColor||"-"}</b></div>`;
+  const list=[...DB.health].filter(h=>h.petId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById("pp-health").innerHTML=list.length?list.map(h=>{
+    const m=monthsSince(h.date);let cls="",tag="";
+    if(h.type==="驱虫"&&m>=3){cls="due";tag='<span class="chip due">需处理</span>';}
+    else if(h.type==="疫苗"&&m>=6){cls="due";tag='<span class="chip due">需处理</span>';}
+    else if(h.type==="洗澡"&&m>=1){cls="warn";tag='<span class="chip warn">该洗护</span>';}
+    return `<div class="ht ${cls}"><span class="dot"></span>
+      <div style="display:flex;justify-content:space-between"><b>${h.type}</b>${tag}</div>
+      <div style="font-size:12px;color:var(--ink-2)">${h.date} · ${h.note||""}</div></div>`;
+  }).join(""):`<div class="empty">暂无健康记录</div>`;
+}
+function openPet(){
+  if(!loggedIn){enter();}
+  sheet(`<span class="x" onclick="closeSheet()">×</span><h4>添加宠物</h4>
+    <label>名字</label><input id="p-nm">
+    <label>品种</label><input id="p-breed" placeholder="如：金毛">
+    <label>性别</label><select id="p-sex"><option>公</option><option>母</option></select>
+    <label>出生日期</label><input id="p-birth" type="date">
+    <label>体重(kg)</label><input id="p-w" type="number">
+    <label>毛色</label><input id="p-color">
+    <label>头像(emoji)</label><input id="p-ph" value="🐶">
+    <button class="btn mint" style="margin-top:16px" onclick="savePet()">保存</button>`);
+}
+function editPet(id){const p=DB.pets.find(x=>x.id===id);
+  sheet(`<span class="x" onclick="closeSheet()">×</span><h4>编辑宠物</h4>
+    <label>名字</label><input id="p-nm" value="${p.name}">
+    <label>品种</label><input id="p-breed" value="${p.breed}">
+    <label>性别</label><select id="p-sex"><option ${p.gender=="公"?"selected":""}>公</option><option ${p.gender=="母"?"selected":""}>母</option></select>
+    <label>出生日期</label><input id="p-birth" type="date" value="${p.birthday}">
+    <label>体重(kg)</label><input id="p-w" type="number" value="${p.weight}">
+    <label>毛色</label><input id="p-color" value="${p.furColor}">
+    <label>头像(emoji)</label><input id="p-ph" value="${p.photo}">
+    <button class="btn mint" style="margin-top:16px" onclick="savePet(${id})">保存</button>`);
+}
+function savePet(id){const nm=val("p-nm");if(!nm){toast("请填写名字");return;}
+  const data={name:nm,breed:val("p-breed"),gender:val("p-sex"),birthday:val("p-birth"),weight:+val("p-w"),furColor:val("p-color"),photo:val("p-ph")||"🐶"};
+  if(id){Object.assign(DB.pets.find(x=>x.id===id),data);}else{DB.pets.push({id:uid(DB.pets),...data});}
+  save();closeSheet();curPet=id||DB.pets[DB.pets.length-1].id;go("pet");go("home");toast("已保存");}
+function openHealth(){const p=DB.pets.find(x=>x.id===curPet);
+  sheet(`<span class="x" onclick="closeSheet()">×</span><h4>记录健康 · ${p.name}</h4>
+    <label>类型</label><div class="seg" id="h-seg">
+      <button class="on" onclick="seg(this)">洗澡</button><button onclick="seg(this)">美容</button>
+      <button onclick="seg(this)">驱虫</button><button onclick="seg(this)">疫苗</button>
+      <button onclick="seg(this)">看病</button><button onclick="seg(this)">用药</button></div>
+    <label>日期</label><input id="h-date" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <label>备注</label><textarea id="h-note" placeholder="如：体内外驱虫"></textarea>
+    <button class="btn mint" style="margin-top:16px" onclick="saveHealth()">保存记录</button>`);
+}
+function seg(el){el.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("on"));el.classList.add("on");}
+function saveHealth(){const type=document.querySelector("#h-seg .on").textContent;const date=val("h-date");const note=val("h-note");
+  DB.health.push({id:uid(DB.health),petId:curPet,type,date,note});save();closeSheet();go("pet");go("home");toast("已记录，将自动计算提醒");}
+
+/* ============ 预约 ============ */
+function renderBook(){
+  const rows=DB.appointments.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById("bookList").innerHTML=rows.length?rows.map(a=>`
+    <div class="card"><div style="display:flex;justify-content:space-between">
+      <b>${a.service} · ${petName(a.petId)}</b><span class="chip ${a.status==="待确认"?"warn":"mint"}">${a.status}</span></div>
+      <div class="row" style="border:0;color:var(--ink-2);font-size:13px">📅 ${a.date} ${a.time}　📝 ${a.note||"无"}</div></div>`).join(""):`<div class="empty">还没有预约</div>`;
+}
+function openBook(){
+  sheet(`<span class="x" onclick="closeSheet()">×</span><h4>预约服务</h4>
+    <label>宠物</label><select id="b-pet">${DB.pets.map(p=>`<option value="${p.id}">${p.name}（${p.breed}）</option>`).join("")}</select>
+    <label>服务类型</label><div class="seg" id="b-seg">
+      <button class="on" onclick="seg(this)">洗澡</button><button onclick="seg(this)">美容</button>
+      <button onclick="seg(this)">剪毛</button><button onclick="seg(this)">驱虫</button><button onclick="seg(this)">疫苗</button></div>
+    <label>日期</label><input id="b-date" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <label>时间</label><input id="b-time" type="time" value="14:00">
+    <label>备注</label><textarea id="b-note" placeholder="特殊要求"></textarea>
+    <button class="btn" style="margin-top:16px" onclick="saveBook()">提交预约</button>`);
+}
+function saveBook(){const petId=+val("b-pet");const service=document.querySelector("#b-seg .on").textContent;
+  DB.appointments.push({id:uid(DB.appointments),petId,service,date:val("b-date"),time:val("b-time"),note:val("b-note"),status:"待确认"});
+  DB.messages.push({id:uid(DB.messages),type:"system",title:"预约已提交",content:`您预约的${service}（${val("b-date")} ${val("b-time")}）已提交，门店确认后会通知您。`,time:now(),read:false});
+  save();closeSheet();go("book");toast("预约已提交，等待门店确认");}
+
+/* ============ 充值/消费 ============ */
+const PKGS=[[500,50],[1000,150]];
+function renderRecharge(){
+  document.getElementById("r-bal").textContent=yuan(DB.member.balance);
+  document.getElementById("pkgList").innerHTML=PKGS.map(p=>`
+    <div class="card" style="display:flex;align-items:center;gap:10px">
+      <div style="flex:1"><b>充 ${yuan(p[0])}</b> <span class="chip">送 ${yuan(p[1])}</span>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:3px">到账 ${yuan(p[0]+p[1])}</div></div>
+      <button class="btn sm" style="width:auto" onclick="doRecharge(${p[0]},${p[1]})">充值</button></div>`).join("");
+  const rows=DB.consumes.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  document.getElementById("consList").innerHTML=rows.length?rows.map(c=>`
+    <div class="card"><div style="display:flex;justify-content:space-between"><b>${c.item}</b><span style="color:var(--red);font-weight:700">-${yuan(c.amount)}</span></div>
+    <div class="row" style="border:0;font-size:12px;color:var(--ink-2)">${petName(c.petId)} · ${c.method} · 余${yuan(c.balanceAfter)} · +${c.points}分</div>
+    <div style="font-size:11px;color:#bbb">${c.time}</div></div>`).join(""):`<div class="empty">暂无消费</div>`;
+}
+function doRecharge(amt,gift){
+  sheet(`<span class="x" onclick="closeSheet()">×</span><h4>微信支付</h4>
+    <div class="hint">演示支付：点击下方即模拟支付成功（真实环境调起微信支付）</div>
+    <div class="bal" style="margin-bottom:14px"><div class="k">支付金额</div><div class="v">${yuan(amt)}</div></div>
+    <button class="btn" onclick="payOk(${amt},${gift})">确认支付 ${yuan(amt)}</button>`);
+}
+function payOk(amt,gift){DB.member.balance+=amt+gift;DB.member.totalRecharge+=amt;DB.member.points+=0;
+  DB.recharges.push({id:uid(DB.recharges),amount:amt,gift,method:"微信",time:now(),status:"成功"});
+  DB.messages.push({id:uid(DB.messages),type:"system",title:"充值成功",content:`您已充值 ${yuan(amt)}，获赠 ${yuan(gift)}，当前余额 ${yuan(DB.member.balance)}。`,time:now(),read:false});
+  save();closeSheet();go("recharge");go("home");toast("充值成功，后台已收到通知");}
+function goRecharge(){go("recharge");}
+
+/* ============ 消息 ============ */
+function renderMsg(){
+  const rows=DB.messages.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  const badge=t=>({remind:"<span class='chip due'>提醒</span>",activity:"<span class='chip mint'>活动</span>",system:"<span class='chip'>系统</span>"}[t]||"");
+  document.getElementById("msgList").innerHTML=rows.length?rows.map(m=>`
+    <div class="card" style="${m.read?"opacity:.65":""}"><div style="display:flex;justify-content:space-between"><b>${m.title}</b>${badge(m.type)}</div>
+    <div style="font-size:13px;color:var(--ink-2);margin-top:4px">${m.content}</div>
+    <div style="font-size:11px;color:#bbb;margin-top:6px">${m.time}</div></div>`).join(""):`<div class="empty">暂无消息</div>`;
+}
+
+/* ============ 我的 ============ */
+function renderMine(){
+  const m=DB.member;
+  document.getElementById("mine-info").innerHTML=`
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="av" style="width:58px;height:58px;font-size:30px">🐾</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:17px">${m.name}</div>
+      <div style="font-size:12px;color:var(--ink-2)">${m.login}登录 · ${m.phone}</div></div></div>
+    <div class="row"><span>会员余额</span><b style="color:var(--orange-d)">${yuan(m.balance)}</b></div>
+    <div class="row"><span>我的积分</span><b style="color:var(--mint-d)">${m.points}</b></div>
+    <div class="row"><span>我的宠物</span><b>${DB.pets.length} 只</b></div>`;
+}
+
+/* ============ 工具 ============ */
+function sheet(html){document.getElementById("sheet").innerHTML=html;document.getElementById("mask").classList.add("show");}
+function closeSheet(){document.getElementById("mask").classList.remove("show");}
+document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeSheet();};
+function val(id){return document.getElementById(id).value;}
+let tt;function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),1800);}
+</script>
+</body>
+</html>
