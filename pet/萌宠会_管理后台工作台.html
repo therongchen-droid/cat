@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>萌宠会 · 宠物店管理工作台</title>
+<style>
+  :root{
+    --orange:#FF8A5B;--orange-d:#F4733A;--mint:#4ECDC4;--mint-d:#2FB3AA;
+    --yellow:#FFD166;--cream:#FFF9F4;--card:#fff;--ink:#3A3531;--ink-2:#6B635C;
+    --line:#F0E6DD;--green:#52C41A;--red:#FF6B6B;--blue:#5B8DEF;
+    --shadow:0 8px 24px rgba(244,115,58,.10);--radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;background:var(--cream);color:var(--ink);font-size:14px;display:flex;min-height:100vh}
+  /* sidebar */
+  .side{width:218px;background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:fixed;top:0;bottom:0;left:0;overflow:auto}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--orange-d);font-size:18px;padding:6px 8px 16px}
+  .logo .paw{font-size:24px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:var(--ink-2);cursor:pointer;font-weight:600;margin-bottom:4px}
+  .nav-item:hover{background:#FFF3EC;color:var(--orange-d)}
+  .nav-item.active{background:var(--orange);color:#fff}
+  .nav-item .ic{font-size:18px;width:22px;text-align:center}
+  .side-foot{margin-top:18px;font-size:12px;color:#bbb;padding:8px}
+  /* main */
+  .main{margin-left:218px;flex:1;padding:0;min-width:0}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:10}
+  .topbar h1{font-size:18px}
+  .topbar .spacer{margin-left:auto}
+  .topbar .pill{background:#FFF0E8;color:var(--orange-d);border-radius:999px;padding:5px 14px;font-weight:700}
+  .topbar .store{font-weight:800;color:var(--ink)}
+  .content{padding:22px}
+  .section{display:none}
+  .section.active{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  /* cards */
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  @media(max-width:980px){.g4,.g3,.g2{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.g4,.g3,.g2{grid-template-columns:1fr}.side{display:none}.main{margin-left:0}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat .k{color:var(--ink-2);font-size:13px}
+  .stat .v{font-size:26px;font-weight:800;margin-top:6px}
+  .stat .ic{position:absolute;right:14px;top:14px;font-size:30px;opacity:.25}
+  .stat.o .v{color:var(--orange-d)} .stat.m .v{color:var(--mint-d)} .stat.y .v{color:#D48806} .stat.b .v{color:var(--blue)}
+  h2.sec{font-size:20px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--orange);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:hover{background:var(--orange-d)}
+  .btn.mint{background:var(--mint)} .btn.mint:hover{background:var(--mint-d)}
+  .btn.ghost{background:#fff;color:var(--orange-d);border:1.5px solid var(--orange)}
+  .btn.sm{padding:6px 12px;font-size:13px;border-radius:9px}
+  .btn.danger{background:var(--red)}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:60px}
+  label{display:block;font-size:13px;color:var(--ink-2);margin:10px 0 4px;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:11px 14px;text-align:left}
+  th{background:#FFF3EC;color:var(--orange-d);font-weight:700}
+  tr:hover td{background:#FFFCF9}
+  .tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700}
+  .tag.ok{background:#E7F9E0;color:#389E0D}
+  .tag.warn{background:#FFF4E0;color:#D48806}
+  .tag.gray{background:#f0f0f0;color:#888}
+  .tag.mint{background:#E6F7F5;color:var(--mint-d)}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--orange));display:inline-flex;align-items:center;justify-content:center;font-size:20px;vertical-align:middle;margin-right:8px}
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(58,53,49,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:18px;width:440px;max-width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{font-size:18px;margin-bottom:8px}
+  .modal .x{float:right;cursor:pointer;color:#bbb;font-size:20px}
+  /* chart */
+  .bar{display:flex;align-items:flex-end;gap:14px;height:160px;padding:10px 4px}
+  .bar .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .bar .col .fill{width:60%;background:linear-gradient(var(--orange),var(--yellow));border-radius:8px 8px 0 0;min-height:4px}
+  .bar .col .lab{font-size:12px;color:var(--ink-2);margin-top:6px}
+  .bar .col .num{font-size:12px;font-weight:700;color:var(--orange-d);margin-bottom:4px}
+  .empty{text-align:center;color:#bbb;padding:30px}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;z-index:200;opacity:0;transition:.3s;font-weight:600}
+  .toast.show{opacity:1}
+  .hint{background:#FFF8EE;border:1px solid #FBE2C0;border-radius:12px;padding:10px 14px;color:#9A6B16;font-size:13px;margin-bottom:14px}
+  .kv{font-size:13px;color:var(--ink-2)}
+  .kv b{color:var(--ink)}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--ink-2)}
+  .seg button.on{background:var(--orange);color:#fff}
+  .filter{width:auto;min-width:140px}
+</style>
+</head>
+<body>
+
+<!-- ============ 侧边导航 ============ -->
+<aside class="side">
+  <div class="logo"><span class="paw">🐾</span> 萌宠会 · 工作台</div>
+  <div class="nav-item active" data-sec="dashboard"><span class="ic">📊</span> 数据看板</div>
+  <div class="nav-item" data-sec="customers"><span class="ic">👥</span> 客户管理</div>
+  <div class="nav-item" data-sec="pets"><span class="ic">🐶</span> 宠物管理</div>
+  <div class="nav-item" data-sec="recharge"><span class="ic">💰</span> 充值管理</div>
+  <div class="nav-item" data-sec="consume"><span class="ic">🧾</span> 消费管理</div>
+  <div class="nav-item" data-sec="points"><span class="ic">⭐</span> 积分商城</div>
+  <div class="nav-item" data-sec="messages"><span class="ic">🔔</span> 消息提醒</div>
+  <div class="nav-item" data-sec="settings"><span class="ic">⚙️</span> 系统设置</div>
+  <div class="side-foot">原型演示 · 数据存本地浏览器<br>非真实支付/登录</div>
+</aside>
+
+<!-- ============ 主区 ============ -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="storeName">萌宠会</h1>
+    <span class="pill">管理后台</span>
+    <span class="spacer"></span>
+    <span class="store">👤 店长</span>
+  </div>
+  <div class="content">
+
+    <!-- 看板 -->
+    <section class="section active" id="sec-dashboard">
+      <h2 class="sec">📊 今日经营概览</h2>
+      <div class="grid g4">
+        <div class="stat o"><div class="ic">👥</div><div class="k">客户总数</div><div class="v" id="st-cust">0</div></div>
+        <div class="stat m"><div class="ic">🐶</div><div class="k">宠物总数</div><div class="v" id="st-pet">0</div></div>
+        <div class="stat y"><div class="ic">💰</div><div class="k">累计充值</div><div class="v" id="st-rech">¥0</div></div>
+        <div class="stat b"><div class="ic">🧾</div><div class="k">累计消费</div><div class="v" id="st-cons">¥0</div></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h4>近 7 日消费趋势（元）</h4>
+          <div class="bar" id="chart-cons"></div>
+        </div>
+        <div class="card">
+          <h4>余额 / 积分 / 提醒 占比</h4>
+          <div class="kv" style="line-height:2.2">
+            <div>🟠 在管会员余额：<b id="kp-bal">¥0</b></div>
+            <div>🟢 已发放积分：<b id="kp-pts">0</b></div>
+            <div>🔔 未读消息：<b id="kp-msg">0</b></div>
+            <div>⭐ 积分兑换次数：<b id="kp-redeem">0</b></div>
+          </div>
+          <div class="hint" style="margin-top:10px">数据随操作实时更新；录入消费会自动扣余额、按规则加积分、生成消息。</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h4>最新动态</h4>
+        <div id="recent"></div>
+      </div>
+    </section>
+
+    <!-- 客户 -->
+    <section class="section" id="sec-customers">
+      <h2 class="sec">👥 客户管理</h2>
+      <div class="toolbar">
+        <button class="btn" onclick="openCustomer()">+ 新增客户</button>
+        <input id="f-cust" placeholder="搜索姓名 / 手机号" style="width:220px" oninput="renderCustomers()">
+      </div>
+      <div class="card" style="padding:0">
+        <table><thead><tr><th>客户</th><th>手机号</th><th>微信</th><th>余额</th><th>积分</th><th>宠物</th><th>操作</th></tr></thead>
+        <tbody id="tb-cust"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 宠物 -->
+    <section class="section" id="sec-pets">
+      <h2 class="sec">🐶 宠物管理</h2>
+      <div class="toolbar">
+        <button class="btn mint" onclick="openPet()">+ 添加宠物</button>
+        <select id="f-pet-cust" class="filter" onchange="renderPets()"><option value="">全部客户</option></select>
+        <input id="f-pet" placeholder="搜索宠物名 / 品种" style="width:200px" oninput="renderPets()">
+      </div>
+      <div class="card" style="padding:0">
+        <table><thead><tr><th>宠物</th><th>品种</th><th>性别</th><th>年龄</th><th>体重</th><th>主人</th><th>操作</th></tr></thead>
+        <tbody id="tb-pet"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 充值 -->
+    <section class="section" id="sec-recharge">
+      <h2 class="sec">💰 充值管理</h2>
+      <div class="toolbar">
+        <button class="btn" onclick="openRecharge()">+ 录入充值</button>
+        <span class="kv">充值套餐：<b>充500送50</b> · <b>充1000送150</b></span>
+      </div>
+      <div class="card" style="padding:0">
+        <table><thead><tr><th>客户</th><th>充值额</th><th>赠送</th><th>方式</th><th>状态</th><th>时间</th></tr></thead>
+        <tbody id="tb-rech"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 消费 -->
+    <section class="section" id="sec-consume">
+      <h2 class="sec">🧾 消费管理</h2>
+      <div class="hint">录入一笔消费后系统自动：扣除会员余额 → 按规则增加积分 → 写入积分流水 → 推送扣款消息（演示）。</div>
+      <div class="toolbar"><button class="btn" onclick="openConsume()">+ 录入消费</button></div>
+      <div class="card" style="padding:0">
+        <table><thead><tr><th>客户</th><th>宠物</th><th>项目</th><th>金额</th><th>支付方式</th><th>扣后余额</th><th>获积分</th><th>时间</th></tr></thead>
+        <tbody id="tb-cons"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 积分 -->
+    <section class="section" id="sec-points">
+      <h2 class="sec">⭐ 积分商城</h2>
+      <div class="hint">积分规则：<b id="ruleTxt">1 元 = 1 积分</b>（可在系统设置修改）。下方为可兑换商品演示，兑换会扣减客户积分。</div>
+      <div class="toolbar"><button class="btn mint" onclick="openProduct()">+ 新增商品</button></div>
+      <div class="grid g3" id="prodGrid"></div>
+      <h4 style="margin:18px 0 8px">兑换记录</h4>
+      <div class="card" style="padding:0">
+        <table><thead><tr><th>客户</th><th>商品</th><th>消耗积分</th><th>时间</th></tr></thead>
+        <tbody id="tb-redeem"></tbody></table>
+      </div>
+    </section>
+
+    <!-- 消息 -->
+    <section class="section" id="sec-messages">
+      <h2 class="sec">🔔 消息提醒</h2>
+      <div class="toolbar">
+        <button class="btn" onclick="openMsg()">+ 发送提醒</button>
+        <div class="seg" id="msgSeg">
+          <button class="on" data-f="all" onclick="setMsgFilter('all',this)">全部</button>
+          <button data-f="remind" onclick="setMsgFilter('remind',this)">提醒</button>
+          <button data-f="activity" onclick="setMsgFilter('activity',this)">活动</button>
+          <button data-f="system" onclick="setMsgFilter('system',this)">系统</button>
+        </div>
+      </div>
+      <div id="msgList"></div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="section" id="sec-settings">
+      <h2 class="sec">⚙️ 系统设置</h2>
+      <div class="card" style="max-width:520px">
+        <label>店铺名称</label>
+        <input id="set-store" value="萌宠会">
+        <label>积分规则（每消费 1 元获得积分）</label>
+        <input id="set-rule" type="number" value="1" min="0" step="0.1">
+        <label>充值套餐（每行：充值额,赠送额 用逗号分隔，多行）</label>
+        <textarea id="set-pkgs">500,50
+1000,150</textarea>
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <button class="btn" onclick="saveSettings()">保存设置</button>
+          <button class="btn ghost" onclick="resetData()">重置演示数据</button>
+        </div>
+        <div class="hint" style="margin-top:14px">重置会清空本地所有演示数据并恢复初始样例。</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据层 ============ */
+const KEY="petstore_workbench_v1";
+function seed(){
+  return {
+    settings:{storeName:"萌宠会",pointRule:1,pkgs:[[500,50],[1000,150]]},
+    customers:[
+      {id:1,name:"张先生",phone:"13800001111",wechat:"微信-张",balance:320,points:1280,totalRecharge:500,createdAt:"2026-03-12"},
+      {id:2,name:"李女士",phone:"13900002222",wechat:"微信-李",balance:1080,points:650,totalRecharge:1000,createdAt:"2026-04-02"},
+      {id:3,name:"王小姐",phone:"13700003333",wechat:"微信-王",balance:60,points:320,totalRecharge:200,createdAt:"2026-05-20"}
+    ],
+    pets:[
+      {id:1,custId:1,name:"旺财",breed:"金毛",gender:"公",birthday:"2024-05-01",weight:12,furColor:"金",photo:"🐶"},
+      {id:2,custId:1,name:"咪咪",breed:"英短",gender:"母",birthday:"2025-03-10",weight:4,furColor:"灰",photo:"🐱"},
+      {id:3,custId:2,name:"雪球",breed:"萨摩耶",gender:"母",birthday:"2023-11-01",weight:18,furColor:"白",photo:"🐩"},
+      {id:4,custId:3,name:"豆豆",breed:"泰迪",gender:"公",birthday:"2025-01-15",weight:3,furColor:"棕",photo:"🐕"}
+    ],
+    recharges:[
+      {id:1,custId:1,amount:500,gift:50,method:"微信",status:"已支付",time:"2026-03-12 10:20"},
+      {id:2,custId:2,amount:1000,gift:150,method:"微信",status:"已支付",time:"2026-04-02 15:02"}
+    ],
+    consumes:[
+      {id:1,custId:1,petId:1,item:"洗澡美容",amount:80,method:"余额",balanceAfter:240,pointsAdded:80,time:"2026-08-20 14:10"},
+      {id:2,custId:2,petId:3,item:"驱虫+疫苗",amount:160,method:"余额",balanceAfter:920,pointsAdded:160,time:"2026-08-22 11:30"}
+    ],
+    pointsLog:[
+      {id:1,custId:1,type:"earn",points:80,related:"消费#1",time:"2026-08-20 14:10"},
+      {id:2,custId:2,type:"earn",points:160,related:"消费#2",time:"2026-08-22 11:30"}
+    ],
+    products:[
+      {id:1,name:"洗澡优惠券",cost:200,type:"优惠券"},
+      {id:2,name:"美容8折券",cost:500,type:"优惠券"},
+      {id:3,name:"宠物零食大礼包",cost:800,type:"用品"}
+    ],
+    redeems:[
+      {id:1,custId:1,product:"洗澡优惠券",cost:200,time:"2026-08-18 09:30"}
+    ],
+    messages:[
+      {id:1,custId:1,type:"system",title:"欢迎成为萌宠会会员",content:"感谢您的信任，祝您和毛孩子天天开心～",time:"2026-03-12 10:21",read:true},
+      {id:2,custId:1,type:"remind",title:"驱虫提醒",content:"您的宠物旺财距上次驱虫已近3个月，请及时驱虫。",time:"2026-08-25 09:00",read:false},
+      {id:3,custId:2,type:"activity",title:"会员日活动",content:"本周六洗澡买一送一，欢迎预约！",time:"2026-08-23 18:00",read:false}
+    ]
+  };
+}
+let DB=load();
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      // 只有结构完整且至少含客户数据时才用本地数据，否则回退到演示数据
+      if(d&&Array.isArray(d.customers)&&d.customers.length) return d;
+    }
+  }catch(e){}
+  const s=seed();
+  try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}
+  return s;
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function uid(arr){return Math.max(0,...arr.map(x=>x.id))+1;}
+function now(){const d=new Date();const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function age(b){if(!b)return"-";const d=new Date(b),t=new Date();let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a+"岁";}
+function custName(id){const c=DB.customers.find(x=>x.id===id);return c?c.name:"-";}
+function petName(id){const p=DB.pets.find(x=>x.id===id);return p?p.name:"-";}
+function yuan(n){return "¥"+(Number(n)||0).toFixed(2).replace(/\.00$/,"");}
+
+/* ============ 导航 ============ */
+document.querySelectorAll(".nav-item").forEach(n=>n.onclick=()=>{
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+  n.classList.add("active");
+  document.getElementById("sec-"+n.dataset.sec).classList.add("active");
+  if(n.dataset.sec==="dashboard")renderDashboard();
+  if(n.dataset.sec==="customers")renderCustomers();
+  if(n.dataset.sec==="pets"){fillPetCust();renderPets();}
+  if(n.dataset.sec==="recharge")renderRecharges();
+  if(n.dataset.sec==="consume")renderConsumes();
+  if(n.dataset.sec==="points")renderProducts();
+  if(n.dataset.sec==="messages")renderMessages();
+});
+document.getElementById("storeName").textContent=DB.settings.storeName;
+
+/* ============ 看板 ============ */
+function renderDashboard(){
+  document.getElementById("st-cust").textContent=DB.customers.length;
+  document.getElementById("st-pet").textContent=DB.pets.length;
+  const rech=DB.recharges.reduce((s,r)=>s+(+r.amount||0),0);
+  const cons=DB.consumes.reduce((s,c)=>s+(+c.amount||0),0);
+  document.getElementById("st-rech").textContent=yuan(rech);
+  document.getElementById("st-cons").textContent=yuan(cons);
+  const bal=DB.customers.reduce((s,c)=>s+(+c.balance||0),0);
+  const pts=DB.customers.reduce((s,c)=>s+(+c.points||0),0);
+  const unread=DB.messages.filter(m=>!m.read).length;
+  document.getElementById("kp-bal").textContent=yuan(bal);
+  document.getElementById("kp-pts").textContent=pts;
+  document.getElementById("kp-msg").textContent=unread;
+  document.getElementById("kp-redeem").textContent=DB.redeems.length;
+  // chart: last 7 days consume
+  const days=[];const p=n=>String(n).padStart(2,"0");
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(`${p(d.getMonth()+1)}/${p(d.getDate())}`);}
+  const map={};days.forEach(d=>map[d]=0);
+  DB.consumes.forEach(c=>{const k=c.time.slice(5,10);if(k in map)map[k]+=+c.amount||0;});
+  const vals=days.map(d=>map[d]);const max=Math.max(1,...vals);
+  document.getElementById("chart-cons").innerHTML=days.map((d,i)=>`
+    <div class="col"><div class="num">${yuan(vals[i])}</div>
+    <div class="fill" style="height:${vals[i]/max*100}%"></div>
+    <div class="lab">${d}</div></div>`).join("");
+  // recent
+  const acts=[...DB.consumes.map(c=>({t:c.time,txt:`💸 ${custName(c.custId)} 消费 ${yuan(c.amount)}（${c.item}）`})),
+    ...DB.recharges.map(r=>({t:r.time,txt:`💰 ${custName(r.custId)} 充值 ${yuan(r.amount)}`})),
+    ...DB.redeems.map(r=>({t:r.time,txt:`⭐ ${custName(r.custId)} 兑换 ${r.product}`}))]
+    .sort((a,b)=>b.t.localeCompare(a.t)).slice(0,6);
+  document.getElementById("recent").innerHTML=acts.length?acts.map(a=>`<div class="row" style="display:flex;justify-content:space-between"><span>${a.txt}</span><span style="color:#bbb;font-size:12px">${a.t}</span></div>`).join(""):`<div class="empty">暂无动态</div>`;
+}
+
+/* ============ 客户 ============ */
+function renderCustomers(){
+  const q=(document.getElementById("f-cust").value||"").trim();
+  const rows=DB.customers.filter(c=>!q||c.name.includes(q)||c.phone.includes(q));
+  document.getElementById("tb-cust").innerHTML=rows.length?rows.map(c=>{
+    const pc=DB.pets.filter(p=>p.custId===c.id).length;
+    return `<tr><td><span class="avatar">🐾</span><b>${c.name}</b></td><td>${c.phone}</td><td>${c.wechat}</td>
+    <td style="color:var(--orange-d);font-weight:700">${yuan(c.balance)}</td><td style="color:var(--mint-d);font-weight:700">${c.points}</td>
+    <td>${pc} 只</td><td><button class="btn sm" onclick="openCustomer(${c.id})">编辑</button>
+    <button class="btn sm mint" onclick="quickRecharge(${c.id})">充值</button></td></tr>`;
+  }).join(""):`<tr><td colspan="7"><div class="empty">无客户</div></td></tr>`;
+}
+function openCustomer(id){
+  const c=id?DB.customers.find(x=>x.id===id):null;
+  modal(`<span class="x" onclick="closeModal()">×</span><h3>${c?"编辑客户":"新增客户"}</h3>
+    <label>姓名</label><input id="m-name" value="${c?c.name:""}">
+    <label>手机号</label><input id="m-phone" value="${c?c.phone:""}">
+    <label>微信</label><input id="m-wx" value="${c?c.wechat:""}">
+    ${c?`<label>余额</label><input id="m-bal" type="number" value="${c.balance}">
+    <label>积分</label><input id="m-pts" type="number" value="${c.points}">`:""}
+    <div style="margin-top:16px;text-align:right"><button class="btn" onclick="saveCustomer(${id||0})">保存</button></div>`);
+}
+function saveCustomer(id){
+  const name=val("m-name"),phone=val("m-phone"),wx=val("m-wx");
+  if(!name){toast("请填写姓名");return;}
+  if(id){const c=DB.customers.find(x=>x.id===id);c.name=name;c.phone=phone;c.wechat=wx;c.balance=+val("m-bal");c.points=+val("m-pts");}
+  else{DB.customers.push({id:uid(DB.customers),name,phone,wx,balance:0,points:0,totalRecharge:0,createdAt:now().slice(0,10)});}
+  save();closeModal();renderCustomers();renderDashboard();toast("已保存");
+}
+function quickRecharge(id){closeModal();openRecharge(id);}
+
+/* ============ 宠物 ============ */
+function fillPetCust(){const s=document.getElementById("f-pet-cust");s.innerHTML='<option value="">全部客户</option>'+DB.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");}
+function renderPets(){
+  const q=(document.getElementById("f-pet").value||"").trim();
+  const cid=document.getElementById("f-pet-cust").value;
+  let rows=DB.pets.filter(p=>!q||p.name.includes(q)||p.breed.includes(q));
+  if(cid)rows=rows.filter(p=>p.custId==cid);
+  document.getElementById("tb-pet").innerHTML=rows.length?rows.map(p=>`
+    <tr><td><span class="avatar">${p.photo}</span><b>${p.name}</b></td><td>${p.breed}</td><td>${p.gender}</td>
+    <td>${age(p.birthday)}</td><td>${p.weight}kg</td><td>${custName(p.custId)}</td>
+    <td><button class="btn sm" onclick="openPet(${p.id})">编辑</button></td></tr>`).join(""):`<tr><td colspan="7"><div class="empty">无宠物</div></td></tr>`;
+}
+function openPet(id){
+  const p=id?DB.pets.find(x=>x.id===id):null;
+  modal(`<span class="x" onclick="closeModal()">×</span><h3>${p?"编辑宠物":"添加宠物"}</h3>
+    <label>主人</label><select id="m-pcust">${DB.customers.map(c=>`<option value="${c.id}" ${p&&p.custId==c.id?"selected":""}>${c.name}</option>`).join("")}</select>
+    <label>名字</label><input id="m-pname" value="${p?p.name:""}">
+    <label>品种</label><input id="m-pbreed" value="${p?p.breed:""}">
+    <label>性别</label><select id="m-psex"><option ${p&&p.gender=="公"?"selected":""}>公</option><option ${p&&p.gender=="母"?"selected":""}>母</option></select>
+    <label>出生日期</label><input id="m-pbirth" type="date" value="${p?p.birthday:""}">
+    <label>体重(kg)</label><input id="m-pweight" type="number" value="${p?p.weight:""}">
+    <label>毛色</label><input id="m-pcolor" value="${p?p.furColor:""}">
+    <label>头像(emoji)</label><input id="m-pphoto" value="${p?p.photo:"🐶"}">
+    <div style="margin-top:16px;text-align:right"><button class="btn mint" onclick="savePet(${id||0})">保存</button></div>`);
+}
+function savePet(id){
+  const name=val("m-pname");if(!name){toast("请填写名字");return;}
+  const data={custId:+val("m-pcust"),name,breed:val("m-pbreed"),gender:val("m-psex"),birthday:val("m-pbirth"),weight:+val("m-pweight"),furColor:val("m-pcolor"),photo:val("m-pphoto")||"🐶"};
+  if(id){Object.assign(DB.pets.find(x=>x.id===id),data);}else{DB.pets.push({id:uid(DB.pets),...data});}
+  save();closeModal();renderPets();renderDashboard();toast("已保存");
+}
+
+/* ============ 充值 ============ */
+function renderRecharges(){
+  const rows=DB.recharges.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  document.getElementById("tb-rech").innerHTML=rows.length?rows.map(r=>`
+    <tr><td><b>${custName(r.custId)}</b></td><td style="color:var(--orange-d);font-weight:700">${yuan(r.amount)}</td>
+    <td style="color:var(--green);font-weight:700">+${yuan(r.gift)}</td><td>${r.method}</td>
+    <td><span class="tag ok">${r.status}</span></td><td style="color:#bbb;font-size:12px">${r.time}</td></tr>`).join(""):`<tr><td colspan="6"><div class="empty">暂无充值</div></td></tr>`;
+}
+function openRecharge(custId){
+  const pkgs=DB.settings.pkgs.map((p,i)=>`<option value="${i}">充${p[0]}送${p[1]}</option>`).join("");
+  modal(`<span class="x" onclick="closeModal()">×</span><h3>录入充值</h3>
+    <label>客户</label><select id="m-rc">${DB.customers.map(c=>`<option value="${c.id}" ${custId==c.id?"selected":""}>${c.name}（余${yuan(c.balance)}）</option>`).join("")}</select>
+    <label>充值套餐</label><select id="m-rpkg" onchange="pkgChange()">${pkgs}<option value="-1">自定义</option></select>
+    <label>充值金额</label><input id="m-ramt" type="number">
+    <label>赠送金额</label><input id="m-rgift" type="number" value="0">
+    <label>支付方式</label><select id="m-rm"><option>微信</option><option>支付宝</option><option>现金</option></select>
+    <div style="margin-top:16px;text-align:right"><button class="btn" onclick="doRecharge()">确认充值</button></div>`);
+  pkgChange();
+}
+function pkgChange(){const i=document.getElementById("m-rpkg").value;if(i==="-1")return;const p=DB.settings.pkgs[+i];if(p){document.getElementById("m-ramt").value=p[0];document.getElementById("m-rgift").value=p[1];}}
+function doRecharge(){
+  const cid=+val("m-rc"),amt=+val("m-ramt"),gift=+val("m-rgift")||0,method=val("m-rm");
+  if(!amt){toast("请填写金额");return;}
+  const c=DB.customers.find(x=>x.id===cid);
+  c.balance+=amt+gift;c.totalRecharge+=amt;
+  DB.recharges.push({id:uid(DB.recharges),custId:cid,amount:amt,gift,method,status:"已支付",time:now()});
+  DB.messages.push({id:uid(DB.messages),custId:cid,type:"system",title:"充值成功",content:`您已成功充值 ${yuan(amt)}，获赠 ${yuan(gift)}，当前余额 ${yuan(c.balance)}。`,time:now(),read:false});
+  save();closeModal();renderRecharges();renderDashboard();toast("充值成功，后台已收到通知");
+}
+
+/* ============ 消费（核心闭环） ============ */
+function renderConsumes(){
+  const rows=DB.consumes.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  document.getElementById("tb-cons").innerHTML=rows.length?rows.map(c=>`
+    <tr><td><b>${custName(c.custId)}</b></td><td>${petName(c.petId)}</td><td>${c.item}</td>
+    <td style="color:var(--red);font-weight:700">${yuan(c.amount)}</td><td>${c.method}</td>
+    <td>${yuan(c.balanceAfter)}</td><td style="color:var(--mint-d);font-weight:700">+${c.pointsAdded}</td>
+    <td style="color:#bbb;font-size:12px">${c.time}</td></tr>`).join(""):`<tr><td colspan="8"><div class="empty">暂无消费</div></td></tr>`;
+}
+function openConsume(){
+  modal(`<span class="x" onclick="closeModal()">×</span><h3>录入消费</h3>
+    <label>客户</label><select id="m-cc" onchange="consCustChange()">${DB.customers.map(c=>`<option value="${c.id}">${c.name}（余${yuan(c.balance)}）</option>`).join("")}</select>
+    <label>宠物</label><select id="m-cp"></select>
+    <label>消费项目</label><input id="m-citem" placeholder="如：洗澡美容">
+    <label>金额</label><input id="m-camt" type="number" oninput="consAmtChange()">
+    <div class="kv" style="margin:6px 0">将获得积分：<b id="m-cpts" style="color:var(--mint-d)">0</b> （规则 ${DB.settings.pointRule}元=1分）</div>
+    <label>支付方式</label><select id="m-cm"><option>余额</option><option>微信</option><option>现金</option></select>
+    <div style="margin-top:16px;text-align:right"><button class="btn" onclick="doConsume()">确认扣款</button></div>`);
+  consCustChange();
+}
+function consCustChange(){const cid=+val("m-cc");const s=document.getElementById("m-cp");s.innerHTML=DB.pets.filter(p=>p.custId===cid).map(p=>`<option value="${p.id}">${p.name}（${p.breed}）</option>`).join("")||'<option value="">该客户暂无宠物</option>';}
+function consAmtChange(){const amt=+val("m-camt")||0;document.getElementById("m-cpts").textContent=Math.floor(amt*DB.settings.pointRule);}
+function doConsume(){
+  const cid=+val("m-cc"),pid=+val("m-cp"),item=val("m-citem"),amt=+val("m-camt"),method=val("m-cm");
+  if(!item||!amt){toast("请填写项目与金额");return;}
+  const c=DB.customers.find(x=>x.id===cid);
+  if(method==="余额"&&c.balance<amt){toast("余额不足，请改用其他方式或先充值");return;}
+  if(method==="余额")c.balance-=amt;
+  const pts=Math.floor(amt*DB.settings.pointRule);c.points+=pts;
+  const balanceAfter=c.balance;
+  const id=uid(DB.consumes);
+  DB.consumes.push({id,custId:cid,petId:pid,item,amount:amt,method,balanceAfter,pointsAdded:pts,time:now()});
+  DB.pointsLog.push({id:uid(DB.pointsLog),custId:cid,type:"earn",points:pts,related:"消费#"+id,time:now()});
+  DB.messages.push({id:uid(DB.messages),custId:cid,type:"system",title:"消费成功",content:`本次消费 ${yuan(amt)}（${item}），${method==="余额"?"余额支付，":"已支付，"}${pts>0?"获得积分 "+pts+"，":""}当前余额 ${yuan(balanceAfter)}。`,time:now(),read:false});
+  save();closeModal();renderConsumes();renderDashboard();toast("已扣款并加积分，已推送消息");
+}
+
+/* ============ 积分商城 ============ */
+function renderProducts(){
+  document.getElementById("ruleTxt").textContent=`${DB.settings.pointRule} 元 = 1 积分`;
+  document.getElementById("prodGrid").innerHTML=DB.products.map(p=>`
+    <div class="card"><div style="font-size:30px">🎁</div><h4>${p.name}</h4>
+    <div class="kv">类型：<b>${p.type}</b> · 消耗：<b style="color:var(--orange-d)">${p.cost} 分</b></div>
+    <div style="margin-top:10px"><select id="rp-${p.id}">${DB.customers.map(c=>`<option value="${c.id}">${c.name}（${c.points}分）</option>`).join("")}</select>
+    <button class="btn sm mint" style="margin-top:6px;width:100%" onclick="redeem(${p.id})">兑换</button></div></div>`).join("");
+  const rows=DB.redeems.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  document.getElementById("tb-redeem").innerHTML=rows.length?rows.map(r=>`
+    <tr><td><b>${custName(r.custId)}</b></td><td>${r.product}</td><td style="color:var(--orange-d);font-weight:700">${r.cost}</td><td style="color:#bbb;font-size:12px">${r.time}</td></tr>`).join(""):`<tr><td colspan="4"><div class="empty">暂无兑换</div></td></tr>`;
+}
+function openProduct(){modal(`<span class="x" onclick="closeModal()">×</span><h3>新增积分商品</h3>
+  <label>名称</label><input id="m-pn">
+  <label>类型</label><select id="m-pt"><option>优惠券</option><option>用品</option><option>服务</option></select>
+  <label>消耗积分</label><input id="m-pc" type="number">
+  <div style="margin-top:16px;text-align:right"><button class="btn mint" onclick="saveProduct()">添加</button></div>`);}
+function saveProduct(){const name=val("m-pn"),cost=+val("m-pc");if(!name||!cost){toast("请填写完整");return;}
+  DB.products.push({id:uid(DB.products),name,type:val("m-pt"),cost});save();closeModal();renderProducts();toast("已添加商品");}
+function redeem(pid){const p=DB.products.find(x=>x.id===pid);const cid=+val("rp-"+pid);const c=DB.customers.find(x=>x.id===cid);
+  if(c.points<p.cost){toast(`${c.name} 积分不足`);return;}
+  c.points-=p.cost;DB.pointsLog.push({id:uid(DB.pointsLog),custId:cid,type:"redeem",points:-p.cost,related:p.name,time:now()});
+  DB.redeems.push({id:uid(DB.redeems),custId:cid,product:p.name,cost:p.cost,time:now()});
+  DB.messages.push({id:uid(DB.messages),custId:cid,type:"system",title:"积分兑换成功",content:`您已用 ${p.cost} 积分兑换「${p.name}」，到店出示即可使用。`,time:now(),read:false});
+  save();renderProducts();renderDashboard();toast("兑换成功，已扣积分并推送消息");}
+
+/* ============ 消息 ============ */
+let msgFilter="all";
+function setMsgFilter(f,el){msgFilter=f;document.querySelectorAll("#msgSeg button").forEach(b=>b.classList.remove("on"));el.classList.add("on");renderMessages();}
+function renderMessages(){
+  let rows=DB.messages.slice().sort((a,b)=>b.time.localeCompare(a.time));
+  if(msgFilter!=="all")rows=rows.filter(m=>m.type===msgFilter);
+  const badge=t=>({remind:"<span class='tag warn'>提醒</span>",activity:"<span class='tag mint'>活动</span>",system:"<span class='tag gray'>系统</span>"}[t]||"");
+  document.getElementById("msgList").innerHTML=rows.length?rows.map(m=>`
+    <div class="card" style="margin-bottom:12px;${m.read?"opacity:.7":""}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><b>${m.title}</b> ${badge(m.type)} <span style="color:#bbb;font-size:12px;margin-left:6px">→ ${custName(m.custId)}</span></div>
+        <span style="color:#bbb;font-size:12px">${m.time}</span></div>
+      <div class="kv" style="margin-top:6px">${m.content}</div>
+      <div style="margin-top:8px">${m.read?"":`<button class="btn sm ghost" onclick="markRead(${m.id})">标为已读</button>`}</div>
+    </div>`).join(""):`<div class="card"><div class="empty">暂无消息</div></div>`;
+}
+function markRead(id){const m=DB.messages.find(x=>x.id===id);if(m)m.read=true;save();renderMessages();renderDashboard();}
+function openMsg(){
+  modal(`<span class="x" onclick="closeModal()">×</span><h3>发送提醒</h3>
+    <label>接收客户</label><select id="m-mc">${DB.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select>
+    <label>类型</label><select id="m-mt"><option value="remind">洗澡/驱虫/疫苗提醒</option><option value="activity">活动通知</option><option value="system">系统通知</option></select>
+    <label>标题</label><input id="m-mtitle" placeholder="如：驱虫提醒">
+    <label>内容</label><textarea id="m-mcontent" placeholder="如：您的宠物距上次驱虫已3个月，请及时驱虫。"></textarea>
+    <div style="margin-top:16px;text-align:right"><button class="btn" onclick="sendMsg()">发送</button></div>`);
+}
+function sendMsg(){const cid=+val("m-mc"),type=val("m-mt"),title=val("m-mtitle"),content=val("m-mcontent");
+  if(!title||!content){toast("请填写标题与内容");return;}
+  DB.messages.push({id:uid(DB.messages),custId:cid,type,title,content,time:now(),read:false});save();closeModal();renderMessages();renderDashboard();toast("已发送（模拟推送至用户端）");}
+
+/* ============ 设置 ============ */
+function saveSettings(){
+  DB.settings.storeName=val("set-store");
+  DB.settings.pointRule=+val("set-rule")||1;
+  DB.settings.pkgs=val("set-pkgs").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[,，]/).map(Number));
+  DB.settings.pkgs=DB.settings.pkgs.filter(p=>p.length>=2&&!isNaN(p[0]));
+  save();document.getElementById("storeName").textContent=DB.settings.storeName;renderRecharges();renderProducts();toast("设置已保存");
+}
+function resetData(){localStorage.removeItem(KEY);DB=seed();save();location.reload();}
+
+/* ============ 工具 ============ */
+function modal(html){document.getElementById("modal").innerHTML=html;document.getElementById("mask").classList.add("show");}
+function closeModal(){document.getElementById("mask").classList.remove("show");}
+document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
+function val(id){return document.getElementById(id).value;}
+let toastT;function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),1800);}
+
+/* 初始渲染 */
+renderDashboard();
+</script>
+</body>
+</html>

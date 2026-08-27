@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌宠会 · 宠物店会员平台</title>
+<style>
+  :root{
+    --orange:#FF8A5B; --mint:#4ECDC4; --cream:#FFF7EF; --ink:#2D2A32;
+    --soft:#FFE3D2; --mint-soft:#D6F3F0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+  body{background:linear-gradient(160deg,#FFF7EF 0%,#FFEDE2 100%);color:var(--ink);min-height:100vh;}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px 64px;}
+  .hero{text-align:center;margin-bottom:40px;}
+  .logo{font-size:40px;letter-spacing:2px;font-weight:800;}
+  .logo .paw{color:var(--orange);}
+  .tag{display:inline-block;margin-top:12px;background:var(--mint-soft);color:#1f7a72;
+       padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;}
+  .sub{margin-top:16px;color:#6b6470;font-size:15px;line-height:1.7;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+  .card{background:#fff;border-radius:20px;padding:26px 24px;box-shadow:0 10px 30px rgba(255,138,91,.12);
+        transition:transform .18s ease,box-shadow .18s ease;border:2px solid transparent;}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(78,205,196,.20);border-color:var(--mint);}
+  .icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;}
+  .ic1{background:var(--soft);} .ic2{background:var(--mint-soft);} .ic3{background:#EDE4FF;}
+  .card h3{font-size:19px;margin-bottom:8px;}
+  .card p{color:#7a7480;font-size:14px;line-height:1.6;margin-bottom:18px;}
+  .btn{display:inline-block;text-decoration:none;background:var(--orange);color:#fff;
+       padding:10px 22px;border-radius:999px;font-weight:700;font-size:14px;transition:background .15s;}
+  .btn:hover{background:#ff7440;}
+  .btn.alt{background:var(--mint);} .btn.alt:hover{background:#3bbdb4;}
+  .btn.pur{background:#9b7bff;} .btn.pur:hover{background:#8763f5;}
+  footer{text-align:center;margin-top:48px;color:#a59eaa;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="logo"><span class="paw">🐾</span> 萌宠会</div>
+    <div class="tag">宠物店会员管理平台 · 原型演示</div>
+    <p class="sub">一个宠物店的会员管理整体方案：门店运营后台 + 养宠用户 APP。<br>下面是三个可交互原型，点击进入体验。</p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="icon ic1">📐</div>
+      <h3>整体设计方案</h3>
+      <p>页面结构、数据库 ER 图、前后端技术方案、UI 设计系统与开发成本评估。</p>
+      <a class="btn" href="萌宠会_宠物店会员平台_设计方案.html">查看方案</a>
+    </div>
+
+    <div class="card">
+      <div class="icon ic2">🖥️</div>
+      <h3>门店管理后台</h3>
+      <p>客户 / 宠物管理、充值、消费扣款闭环、积分商城、消息提醒与数据看板。</p>
+      <a class="btn alt" href="萌宠会_管理后台工作台.html">进入后台</a>
+    </div>
+
+    <div class="card">
+      <div class="icon ic3">📱</div>
+      <h3>用户端 APP</h3>
+      <p>登录、我的宠物、健康提醒、在线充值、消费记录、服务预约、积分与消息。</p>
+      <a class="btn pur" href="萌宠会_用户端APP原型.html">打开 APP</a>
+    </div>
+  </section>
+
+  <footer>萌宠会 · 第一版（MVP）原型 · 仅供演示</footer>
+</div>
+</body>
+</html>

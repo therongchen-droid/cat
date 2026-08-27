@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>萌宠会 · 宠物店会员管理平台 · 第一版设计方案</title>
+<style>
+  :root{
+    --orange:#FF8A5B;
+    --orange-d:#F4733A;
+    --mint:#4ECDC4;
+    --mint-d:#2FB3AA;
+    --yellow:#FFD166;
+    --cream:#FFF9F4;
+    --card:#FFFFFF;
+    --ink:#3A3531;
+    --ink-2:#6B635C;
+    --line:#F0E6DD;
+    --green:#52C41A;
+    --red:#FF6B6B;
+    --blue:#5B8DEF;
+    --shadow:0 8px 24px rgba(244,115,58,.10);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,sans-serif;
+    background:var(--cream);color:var(--ink);line-height:1.7;font-size:15px;
+  }
+  /* top nav */
+  .topnav{position:sticky;top:0;z-index:50;background:rgba(255,249,244,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .topnav .brand{font-weight:800;color:var(--orange-d);font-size:17px;margin-right:auto}
+  .topnav a{color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+  .topnav a:hover{color:var(--orange-d)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:54px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:26px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  h2 .num{background:var(--orange);color:#fff;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;box-shadow:var(--shadow)}
+  h3{font-size:18px;margin:26px 0 10px;color:var(--orange-d)}
+  p{color:var(--ink-2);margin-bottom:10px}
+  .lead{font-size:16px;color:var(--ink)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .card h4{margin-bottom:8px;font-size:16px}
+  .pill{display:inline-block;background:#FFF0E8;color:var(--orange-d);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin:2px 4px 2px 0}
+  .tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700}
+  .tag.must{background:#E7F9E0;color:#389E0D}
+  .tag.later{background:#FFF4E0;color:#D48806}
+  ul{margin:6px 0 12px 20px}
+  li{margin:4px 0;color:var(--ink-2)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+  th{background:#FFF3EC;color:var(--orange-d);font-weight:700}
+  td code{background:#F6F2EE;padding:1px 6px;border-radius:6px;font-size:13px;color:var(--mint-d)}
+  .hero{background:linear-gradient(135deg,#FFE9DC 0%,#E6F7F5 100%);padding:60px 24px 50px;text-align:center}
+  .hero h1{font-size:34px;color:var(--ink);margin-bottom:10px}
+  .hero .sub{font-size:17px;color:var(--ink-2);max-width:680px;margin:0 auto 18px}
+  .hero .paw{font-size:34px}
+  .checklist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .checklist .c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--green);box-shadow:var(--shadow)}
+  .checklist .c b{color:var(--ink)}
+  .mvp-note{background:#E7F9E0;border:1px solid #B7E4A0;border-radius:12px;padding:12px 16px;color:#389E0D;font-weight:600;margin-top:14px}
+
+  /* sitemap svg */
+  .svgbox{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;overflow:auto}
+  .svgbox svg{max-width:100%;height:auto;display:block}
+
+  /* phone mockup */
+  .phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .phone{width:230px;background:#fff;border:6px solid #2b2622;border-radius:34px;padding:14px 12px 18px;box-shadow:0 14px 30px rgba(0,0,0,.18);position:relative}
+  .phone:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:54px;height:6px;background:#2b2622;border-radius:6px}
+  .screen{background:var(--cream);border-radius:22px;padding:14px 12px;min-height:380px;overflow:hidden}
+  .scr-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-2);margin-bottom:10px}
+  .scr-title{font-weight:800;font-size:17px;color:var(--ink);margin-bottom:12px}
+  .btn{background:var(--orange);color:#fff;text-align:center;border-radius:12px;padding:11px;font-weight:700;margin-top:10px}
+  .btn.mint{background:var(--mint)}
+  .btn.ghost{background:#fff;color:var(--orange-d);border:1.5px solid var(--orange)}
+  .field{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;font-size:13px;color:var(--ink-2)}
+  .field b{color:var(--ink)}
+  .petcard{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--orange));display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+  .row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border:0}
+  .chip{background:#FFF0E8;color:var(--orange-d);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700}
+  .balance{background:linear-gradient(135deg,var(--orange),var(--yellow));color:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+  .balance .big{font-size:26px;font-weight:800}
+  .health-item{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;border-left:4px solid var(--mint)}
+  .health-item.warn{border-left-color:var(--yellow)}
+  .health-item.due{border-left-color:var(--red)}
+
+  .cost th,.cost td{font-size:13px}
+  .cost .total{background:#FFF3EC;font-weight:800;color:var(--orange-d)}
+  .arch-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+  .arch-flow .node{background:#fff;border:1.5px solid var(--orange);color:var(--orange-d);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px}
+  .arch-flow .arrow{color:var(--ink-2);font-weight:800}
+  .footer{padding:30px 24px;text-align:center;color:var(--ink-2);font-size:13px}
+  .kv{display:flex;gap:10px;flex-wrap:wrap}
+  .kv .k{font-weight:800;color:var(--ink)}
+  .note{background:#FFF8EE;border:1px solid #FBE2C0;border-radius:12px;padding:12px 16px;color:#9A6B16;font-size:14px;margin:10px 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--ink-2)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <span class="brand">🐾 萌宠会 · 设计方案</span>
+  <a href="#s1">APP页面结构</a>
+  <a href="#s2">数据库结构</a>
+  <a href="#s3">前后端方案</a>
+  <a href="#s4">UI设计</a>
+  <a href="#s5">计划与成本</a>
+</div>
+
+<div class="hero">
+  <div class="paw">🐾</div>
+  <h1>萌宠会 · 宠物店会员管理平台</h1>
+  <div class="sub">面向宠物店的一体化会员管理解决方案 —— 用户端 APP（Android / iOS）+ 宠物店后台管理系统。本方案为<strong>第一版（MVP）设计</strong>，覆盖登录、宠物档案、健康记录、充值、消费扣款、积分与消息提醒。</div>
+  <div class="checklist">
+    <div class="c">✅ <b>登录注册</b></div>
+    <div class="c">✅ <b>添加宠物</b></div>
+    <div class="c">✅ <b>宠物档案</b></div>
+    <div class="c">✅ <b>健康记录</b></div>
+    <div class="c">✅ <b>充值余额</b></div>
+    <div class="c">✅ <b>消费扣款</b></div>
+    <div class="c">✅ <b>积分系统</b></div>
+    <div class="c">✅ <b>后台管理</b></div>
+    <div class="c">✅ <b>消息提醒</b></div>
+  </div>
+  <div class="mvp-note">第一版优先级已按你的清单全部覆盖；商城功能预留扩展位，第二版接入。</div>
+</div>
+
+<div class="wrap">
+
+<!-- ============ 1. APP 页面结构 ============ -->
+<section id="s1">
+  <h2><span class="num">1</span>APP 页面结构（信息架构）</h2>
+  <p class="lead">用户端 APP 采用「底部 5 个 Tab + 中心功能页」结构，所有功能模块由 5 个入口收敛，降低用户学习成本，符合宠物行业「简单可爱」的定位。</p>
+
+  <h3>底部导航（5 Tab）</h3>
+  <div class="grid g5" style="grid-template-columns:repeat(5,1fr)">
+    <div class="card" style="text-align:center"><div style="font-size:30px">🏠</div><h4>首页 / 我的宠物</h4><p style="font-size:13px">宠物卡片、快捷入口、余额积分概览</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:30px">📅</div><h4>服务预约</h4><p style="font-size:13px">洗澡/美容/剪毛/驱虫/疫苗</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:30px">💰</div><h4>充值 / 消费</h4><p style="font-size:13px">在线充值、套餐、消费明细</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:30px">🔔</div><h4>消息</h4><p style="font-size:13px">提醒、活动、系统通知</p></div>
+    <div class="card" style="text-align:center"><div style="font-size:30px">👤</div><h4>我的</h4><p style="font-size:13px">资料、宠物管理、积分商城、设置</p></div>
+  </div>
+
+  <h3>完整页面树（站点地图）</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" fill="#F4733A"/>
+        </marker>
+      </defs>
+      <!-- root -->
+      <rect x="420" y="14" width="160" height="40" rx="20" fill="#FF8A5B"/>
+      <text x="500" y="39" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">萌宠会 APP</text>
+
+      <!-- tabs -->
+      <g font-size="13">
+        <rect x="40" y="90" width="170" height="36" rx="10" fill="#fff" stroke="#F0E6DD"/>
+        <text x="125" y="113" text-anchor="middle" fill="#3A3531">🏠 首页/我的宠物</text>
+        <rect x="230" y="90" width="150" height="36" rx="10" fill="#fff" stroke="#F0E6DD"/>
+        <text x="305" y="113" text-anchor="middle" fill="#3A3531">📅 服务预约</text>
+        <rect x="400" y="90" width="150" height="36" rx="10" fill="#fff" stroke="#F0E6DD"/>
+        <text x="475" y="113" text-anchor="middle" fill="#3A3531">💰 充值/消费</text>
+        <rect x="570" y="90" width="130" height="36" rx="10" fill="#fff" stroke="#F0E6DD"/>
+        <text x="635" y="113" text-anchor="middle" fill="#3A3531">🔔 消息</text>
+        <rect x="720" y="90" width="150" height="36" rx="10" fill="#fff" stroke="#F0E6DD"/>
+        <text x="795" y="113" text-anchor="middle" fill="#3A3531">👤 我的</text>
+      </g>
+
+      <!-- connectors root->tabs -->
+      <g stroke="#F4733A" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <path d="M500,54 L125,90"/>
+        <path d="M500,54 L305,90"/>
+        <path d="M500,54 L475,90"/>
+        <path d="M500,54 L635,90"/>
+        <path d="M500,54 L795,90"/>
+      </g>
+
+      <!-- sub pages group 1 -->
+      <g font-size="12" fill="#6B635C">
+        <rect x="20" y="160" width="200" height="300" rx="14" fill="#FFF7F2" stroke="#F0E6DD"/>
+        <text x="34" y="182" fill="#F4733A" font-weight="700">首页 / 宠物</text>
+        <text x="34" y="208">· 宠物卡片列表</text>
+        <text x="34" y="230">· 余额 / 积分概览</text>
+        <text x="34" y="252">· 快捷功能入口</text>
+        <text x="34" y="278" fill="#F4733A" font-weight="700">宠物档案</text>
+        <text x="34" y="302">· 资料编辑（照片/名</text>
+        <text x="44" y="320">字/品种/性别/生日</text>
+        <text x="44" y="338">/体重/毛色）</text>
+        <text x="34" y="362">· 年龄自动计算</text>
+        <text x="34" y="384">· 健康记录时间轴</text>
+        <text x="34" y="406">· 添加宠物</text>
+        <text x="34" y="428">· 健康记录录入</text>
+      </g>
+
+      <!-- group 2 预约 -->
+      <g font-size="12" fill="#6B635C">
+        <rect x="240" y="160" width="200" height="300" rx="14" fill="#F2FBFA" stroke="#F0E6DD"/>
+        <text x="254" y="182" fill="#2FB3AA" font-weight="700">服务预约</text>
+        <text x="254" y="208">· 选择服务类型</text>
+        <text x="264" y="228">洗澡/美容/剪毛</text>
+        <text x="264" y="246">驱虫/疫苗</text>
+        <text x="254" y="272">· 选择宠物</text>
+        <text x="254" y="294">· 选择日期 + 时间</text>
+        <text x="254" y="316">· 备注填写</text>
+        <text x="254" y="338">· 提交预约</text>
+        <text x="254" y="364">· 我的预约列表</text>
+        <text x="254" y="386">· 预约状态跟踪</text>
+        <text x="254" y="408">· 取消 / 改约</text>
+      </g>
+
+      <!-- group 3 充值/消费 -->
+      <g font-size="12" fill="#6B635C">
+        <rect x="460" y="160" width="200" height="300" rx="14" fill="#FFF8EE" stroke="#F0E6DD"/>
+        <text x="474" y="182" fill="#D48806" font-weight="700">充值 / 消费</text>
+        <text x="474" y="208">· 充值套餐列表</text>
+        <text x="484" y="228">充500送50</text>
+        <text x="484" y="246">充1000送150</text>
+        <text x="474" y="272">· 微信支付下单</text>
+        <text x="474" y="294">· 充值记录</text>
+        <text x="474" y="320" fill="#F4733A" font-weight="700">消费记录</text>
+        <text x="484" y="342">时间/项目/金额</text>
+        <text x="484" y="360">支付方式/余额</text>
+        <text x="474" y="386">· 积分明细</text>
+        <text x="474" y="408">· 积分商城兑换</text>
+      </g>
+
+      <!-- group 4 消息 -->
+      <g font-size="12" fill="#6B635C">
+        <rect x="680" y="160" width="190" height="300" rx="14" fill="#F6F1FF" stroke="#F0E6DD"/>
+        <text x="694" y="182" fill="#722ED1" font-weight="700">消息中心</text>
+        <text x="694" y="208">· 提醒类</text>
+        <text x="704" y="228">洗澡/驱虫/疫苗</text>
+        <text x="694" y="254">· 活动通知</text>
+        <text x="694" y="280">· 系统通知</text>
+        <text x="694" y="306">· 充值成功通知</text>
+        <text x="694" y="332">· 消费扣款通知</text>
+        <text x="694" y="358">· 积分变动提醒</text>
+        <text x="694" y="384">· 已读 / 未读</text>
+        <text x="694" y="406">· 消息设置</text>
+      </g>
+
+      <!-- group 5 我的 -->
+      <g font-size="12" fill="#6B635C">
+        <rect x="890" y="160" width="170" height="300" rx="14" fill="#FFF0F3" stroke="#F0E6DD"/>
+        <text x="904" y="182" fill="#EB2F96" font-weight="700">我的</text>
+        <text x="904" y="208">· 会员资料</text>
+        <text x="904" y="234">· 我的宠物管理</text>
+        <text x="904" y="260">· 积分商城</text>
+        <text x="904" y="286">· 优惠券</text>
+        <text x="904" y="312">· 消息设置</text>
+        <text x="904" y="338">· 关于 / 客服</text>
+        <text x="904" y="364">· 退出登录</text>
+        <text x="904" y="390">· 登录/注册入口</text>
+      </g>
+
+      <!-- auth overlay -->
+      <rect x="40" y="500" width="920" height="40" rx="12" fill="#3A3531"/>
+      <text x="500" y="525" fill="#fff" font-size="13" text-anchor="middle">全局：登录 / 注册（微信 · QQ · 手机验证码）— 未登录时所有功能页引导至登录</text>
+    </svg>
+  </div>
+  <div class="legend">
+    <span><i style="background:#FFF7F2"></i>宠物相关</span>
+    <span><i style="background:#F2FBFA"></i>预约</span>
+    <span><i style="background:#FFF8EE"></i>充值/消费</span>
+    <span><i style="background:#F6F1FF"></i>消息</span>
+    <span><i style="background:#FFF0F3"></i>我的</span>
+  </div>
+  <div class="note">说明：所有页面对应第一版必做清单。预约功能第一版可先支持「提交 + 列表 + 状态」，到店核销由后台完成；商城入口预留但第二版实装。</div>
+</section>
+
+<!-- ============ 2. 数据库结构 ============ -->
+<section id="s2">
+  <h2><span class="num">2</span>数据库结构（ER 图 + 表字段）</h2>
+  <p class="lead">采用关系型数据库（PostgreSQL）。核心实体：用户 / 会员、宠物、健康记录、充值、消费、积分、预约、消息、员工、管理员。下面为实体关系图与字段定义。</p>
+
+  <h3>实体关系图（ER）</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+      <defs>
+        <marker id="fk" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" fill="#4ECDC4"/>
+        </marker>
+      </defs>
+      <g font-size="13" font-weight="700">
+        <rect x="40" y="30" width="150" height="40" rx="10" fill="#FFE9DC" stroke="#F4733A"/>
+        <text x="115" y="55" text-anchor="middle" fill="#F4733A">users 用户</text>
+
+        <rect x="40" y="150" width="160" height="40" rx="10" fill="#FFE9DC" stroke="#F4733A"/>
+        <text x="120" y="175" text-anchor="middle" fill="#F4733A">members 会员</text>
+
+        <rect x="40" y="280" width="150" height="40" rx="10" fill="#FFF3E0" stroke="#D48806"/>
+        <text x="115" y="305" text-anchor="middle" fill="#D48806">pets 宠物</text>
+
+        <rect x="260" y="280" width="190" height="40" rx="10" fill="#E6F7F5" stroke="#2FB3AA"/>
+        <text x="355" y="305" text-anchor="middle" fill="#2FB3AA">pet_health 健康记录</text>
+
+        <rect x="500" y="30" width="180" height="40" rx="10" fill="#F2FBFA" stroke="#2FB3AA"/>
+        <text x="590" y="55" text-anchor="middle" fill="#2FB3AA">recharge_orders 充值</text>
+
+        <rect x="500" y="150" width="190" height="40" rx="10" fill="#FFF8EE" stroke="#D48806"/>
+        <text x="595" y="175" text-anchor="middle" fill="#D48806">consume 消费记录</text>
+
+        <rect x="500" y="280" width="170" height="40" rx="10" fill="#F6F1FF" stroke="#722ED1"/>
+        <text x="585" y="305" text-anchor="middle" fill="#722ED1">points_log 积分</text>
+
+        <rect x="740" y="150" width="180" height="40" rx="10" fill="#FFF0F3" stroke="#EB2F96"/>
+        <text x="830" y="175" text-anchor="middle" fill="#EB2F96">appoint 预约</text>
+
+        <rect x="740" y="280" width="180" height="40" rx="10" fill="#F0F4FF" stroke="#5B8DEF"/>
+        <text x="830" y="305" text-anchor="middle" fill="#5B8DEF">messages 消息</text>
+
+        <rect x="740" y="30" width="170" height="40" rx="10" fill="#F6F6F6" stroke="#888"/>
+        <text x="825" y="55" text-anchor="middle" fill="#555">admins 管理员</text>
+
+        <rect x="260" y="150" width="170" height="40" rx="10" fill="#F6F6F6" stroke="#888"/>
+        <text x="345" y="175" text-anchor="middle" fill="#555">employees 员工</text>
+
+        <rect x="260" y="30" width="190" height="40" rx="10" fill="#FFF8EE" stroke="#D48806"/>
+        <text x="355" y="55" text-anchor="middle" fill="#D48806">recharge_pkg 套餐</text>
+      </g>
+
+      <g stroke="#4ECDC4" stroke-width="1.6" fill="none" marker-end="url(#fk)">
+        <path d="M115,70 L120,150"/>
+        <path d="M120,190 L115,280"/>
+        <path d="M190,300 L260,300"/>
+        <path d="M280,70 L300,55"/>
+        <path d="M230,170 L300,55"/>
+        <path d="M120,190 L520,165"/>
+        <path d="M190,300 L510,295"/>
+        <path d="M120,190 L600,295"/>
+        <path d="M220,170 L740,170"/>
+        <path d="M120,190 L830,285"/>
+        <path d="M590,70 L595,150"/>
+      </g>
+      <text x="500" y="440" text-anchor="middle" font-size="12" fill="#6B635C">实线箭头表示外键关联（1:N）。一个用户=1个会员；1会员/用户可有多宠物；1宠物有多条健康记录；消费/充值/积分/预约/消息均归属用户。</text>
+    </svg>
+  </div>
+
+  <h3>表字段定义（MVP 版）</h3>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4>👤 users（登录账户）</h4>
+      <ul>
+        <li><code>user_id</code> PK 自增</li>
+        <li><code>login_type</code> wechat / qq / sms</li>
+        <li><code>openid</code> 微信/QQ 唯一标识</li>
+        <li><code>union_id</code> 跨应用统一ID</li>
+        <li><code>phone</code> 手机号（验证码）</li>
+        <li><code>nickname</code> / <code>avatar</code></li>
+        <li><code>created_at</code> 注册时间</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>💎 members（会员资料）</h4>
+      <ul>
+        <li><code>member_id</code> PK</li>
+        <li><code>user_id</code> FK → users</li>
+        <li><code>balance</code> 余额（分/元，DECIMAL）</li>
+        <li><code>points</code> 积分</li>
+        <li><code>member_level</code> 等级</li>
+        <li><code>total_recharge</code> 累计充值</li>
+        <li><code>point_rule</code> 积分规则(1元=N分)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🐶 pets（宠物）</h4>
+      <ul>
+        <li><code>pet_id</code> PK</li>
+        <li><code>user_id</code> FK → users</li>
+        <li><code>name</code> / <code>photo</code></li>
+        <li><code>breed</code> 品种 / <code>gender</code></li>
+        <li><code>birthday</code> 出生日期</li>
+        <li><code>age</code> 年龄(由生日算,冗余)</li>
+        <li><code>weight</code> / <code>fur_color</code> 毛色</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🩺 pet_health（健康记录）</h4>
+      <ul>
+        <li><code>record_id</code> PK</li>
+        <li><code>pet_id</code> FK → pets</li>
+        <li><code>type</code> bath/beauty/deworm/vaccine/medical/medication</li>
+        <li><code>record_date</code> 记录时间</li>
+        <li><code>next_remind_date</code> 下次提醒</li>
+        <li><code>note</code> 备注</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>💰 recharge_orders（充值订单）</h4>
+      <ul>
+        <li><code>order_id</code> PK</li>
+        <li><code>user_id</code> FK → users</li>
+        <li><code>pkg_id</code> FK → recharge_pkg</li>
+        <li><code>amount</code> / <code>gift_amount</code></li>
+        <li><code>pay_method</code> wechat…</li>
+        <li><code>status</code> pending/paid/failed</li>
+        <li><code>paid_at</code> 支付时间</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🧾 recharge_pkg（充值套餐）</h4>
+      <ul>
+        <li><code>pkg_id</code> PK</li>
+        <li><code>amount</code> 充值额(如500)</li>
+        <li><code>gift_amount</code> 赠送(如50)</li>
+        <li><code>title</code> 套餐名</li>
+        <li><code>status</code> 上架状态</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🛒 consume（消费记录）</h4>
+      <ul>
+        <li><code>consume_id</code> PK</li>
+        <li><code>user_id</code> / <code>pet_id</code></li>
+        <li><code>employee_id</code> 录入员工</li>
+        <li><code>item</code> 项目(洗澡美容…)</li>
+        <li><code>amount</code> 金额</li>
+        <li><code>pay_method</code> 余额/微信</li>
+        <li><code>balance_after</code> 扣后余额</li>
+        <li><code>points_added</code> 获赠积分</li>
+        <li><code>created_at</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>⭐ points_log（积分流水）</h4>
+      <ul>
+        <li><code>log_id</code> PK</li>
+        <li><code>user_id</code> FK → users</li>
+        <li><code>change_type</code> earn/redeem</li>
+        <li><code>points</code> 变动值</li>
+        <li><code>related_id</code> 关联单据</li>
+        <li><code>created_at</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>📅 appoint（服务预约）</h4>
+      <ul>
+        <li><code>appoint_id</code> PK</li>
+        <li><code>user_id</code> / <code>pet_id</code></li>
+        <li><code>service_type</code> 服务类型</li>
+        <li><code>date</code> / <code>time</code></li>
+        <li><code>note</code> 备注</li>
+        <li><code>status</code> 待确认/已确认/完成/取消</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🔔 messages（消息）</h4>
+      <ul>
+        <li><code>msg_id</code> PK</li>
+        <li><code>user_id</code> FK → users</li>
+        <li><code>type</code> remind/activity/system</li>
+        <li><code>title</code> / <code>content</code></li>
+        <li><code>is_read</code> 已读</li>
+        <li><code>created_at</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🧑‍💼 employees / admins</h4>
+      <ul>
+        <li><code>employee_id</code> 姓名/角色</li>
+        <li><code>admin_id</code> 后台账号</li>
+        <li><code>password_hash</code> 加密存储</li>
+        <li><code>role</code> 权限角色</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🎁 points_products（积分商城）</h4>
+      <ul>
+        <li><code>product_id</code> PK</li>
+        <li><code>name</code> 名称</li>
+        <li><code>cost_points</code> 兑换积分</li>
+        <li><code>type</code> 优惠/用品/券</li>
+        <li><code>status</code> 上下架</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">金额统一用 DECIMAL(10,2)，避免浮点误差；密码/敏感信息使用 bcrypt 加密；openid 等做唯一索引，防止重复绑定。</div>
+</section>
+
+<!-- ============ 3. 前后端方案 ============ -->
+<section id="s3">
+  <h2><span class="num">3</span>前后端开发方案</h2>
+  <p class="lead">目标：一套代码出 Android + iOS；后台网页高效管理；数据实时同步、安全可控、便于扩展商城。</p>
+
+  <h3>技术栈选型</h3>
+  <table>
+    <thead><tr><th>层</th><th>推荐方案</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>用户端 APP</td><td><b>Flutter 3</b>（Dart）</td><td>一套代码双端，UI 表现力强、动画可爱，社区成熟</td></tr>
+      <tr><td>后台网页</td><td><b>Vue 3 + Element Plus / Ant Design Vue</b></td><td>后台表单密集，组件齐全、开发快</td></tr>
+      <tr><td>后端 API</td><td><b>NestJS（Node.js）+ TypeScript</b></td><td>模块化、强类型、易维护，适合中台</td></tr>
+      <tr><td>数据库</td><td><b>PostgreSQL 15</b> + <b>Redis 7</b></td><td>关系严谨；Redis 做缓存/会话/限频</td></tr>
+      <tr><td>实时同步</td><td><b>WebSocket + 消息推送</b></td><td>余额/积分/提醒实时下发；离线走厂商推送</td></tr>
+      <tr><td>登录</td><td>微信/QQ OAuth2 + 短信验证码(阿里云/腾讯云)</td><td>满足三种登录方式</td></tr>
+      <tr><td>支付</td><td><b>微信支付</b>（预留支付宝/其他接口）</td><td>第一版主支付；策略模式便于扩展</td></tr>
+      <tr><td>部署</td><td>Docker + 腾讯云/阿里云 + Nginx</td><td>容器化、易扩容、HTTPS 强制</td></tr>
+    </tbody>
+  </table>
+
+  <h3>系统架构</h3>
+  <div class="arch-flow">
+    <div class="node">📱 Flutter APP</div><span class="arrow">→</span>
+    <div class="node">🌐 Vue 后台</div><span class="arrow">→</span>
+    <div class="node">🛡️ API 网关 / JWT</div><span class="arrow">→</span>
+    <div class="node">⚙️ NestJS 业务服务</div><span class="arrow">→</span>
+    <div class="node">🐘 PostgreSQL</div><span class="arrow">+</span>
+    <div class="node">⚡ Redis</div>
+  </div>
+  <div class="arch-flow">
+    <div class="node">微信/QQ 开放平台</div><span class="arrow">↔</span>
+    <div class="node">短信网关</div><span class="arrow">↔</span>
+    <div class="node">微信支付</div><span class="arrow">↔</span>
+    <div class="node">推送服务(极光/厂商)</div>
+  </div>
+
+  <h3>核心 API 模块</h3>
+  <div class="grid g3">
+    <div class="card"><h4>auth 登录</h4><p style="font-size:13px">/login/wechat · /login/qq · /login/sms · /bind-member</p></div>
+    <div class="card"><h4>pets 宠物</h4><p style="font-size:13px">/pets · POST /pets · PUT /pets/:id · /pets/:id/health</p></div>
+    <div class="card"><h4>wallet 充值</h4><p style="font-size:13px">/recharge/pkg · POST /recharge · /recharge/notify(微信回调)</p></div>
+    <div class="card"><h4>consume 消费</h4><p style="font-size:13px">POST /consume(后台) · GET /consume(用户) · 自动扣余额+加积分</p></div>
+    <div class="card"><h4>points 积分</h4><p style="font-size:13px">GET /points · /points/products · POST /points/redeem</p></div>
+    <div class="card"><h4>appoint 预约</h4><p style="font-size:13px">POST /appoint · GET /appoint · PUT /appoint/:id/status</p></div>
+    <div class="card"><h4>msg 消息</h4><p style="font-size:13px">GET /messages · POST /messages/read · WS 实时推送</p></div>
+    <div class="card"><h4>admin 后台</h4><p style="font-size:13px">客户/宠物/充值/消费/提醒管理 + 数据看板</p></div>
+    <div class="card"><h4>health 提醒</h4><p style="font-size:13px">定时任务扫描健康记录 → 生成提醒消息</p></div>
+  </div>
+
+  <h3>关键业务规则</h3>
+  <ul>
+    <li><b>充值：</b>下单生成 recharge_orders(pending) → 微信回调置 paid → 事务内 balance += amount+gift，后台收到通知。</li>
+    <li><b>消费扣款：</b>后台录入 → 校验余额 → 扣 balance、按 point_rule 加 points、写 points_log、推消息。</li>
+    <li><b>健康提醒：</b>定时任务按 next_remind_date 比对，提前 N 天生成消息（如驱虫满 3 个月提醒）。</li>
+    <li><b>积分规则：</b>存于 members.point_rule，后台可改；兑换走 points_products 扣减。</li>
+  </ul>
+
+  <h3>数据安全</h3>
+  <div class="grid g2">
+    <div class="card"><h4>传输与存储</h4><ul><li>全站 HTTPS / TLS</li><li>密码 bcrypt 哈希</li><li>openid/phone 加密存储</li><li>JWT 短时令牌 + 刷新</li></ul></div>
+    <div class="card"><h4>权限与合规</h4><ul><li>后台 RBAC 角色权限</li><li>敏感操作留审计日志</li><li>接口限流防刷（短信/支付）</li><li>备份：PG 每日备份 + 异地</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 4. UI 设计 ============ -->
+<section id="s4">
+  <h2><span class="num">4</span>UI 设计方案（宠物可爱风）</h2>
+  <p class="lead">定位：温暖、圆润、亲和。主色橘暖、辅以薄荷绿与点缀黄，圆角 16–20px，柔和投影，大量宠物插画与 emoji。</p>
+
+  <h3>设计系统</h3>
+  <div class="grid g3">
+    <div class="card">
+      <h4>🎨 配色</h4>
+      <div class="kv" style="flex-direction:column;gap:8px">
+        <span><span style="display:inline-block;width:18px;height:18px;background:#FF8A5B;border-radius:5px;vertical-align:middle;margin-right:8px"></span>主色 橘 #FF8A5B</span>
+        <span><span style="display:inline-block;width:18px;height:18px;background:#4ECDC4;border-radius:5px;vertical-align:middle;margin-right:8px"></span>辅色 薄荷 #4ECDC4</span>
+        <span><span style="display:inline-block;width:18px;height:18px;background:#FFD166;border-radius:5px;vertical-align:middle;margin-right:8px"></span>点缀 黄 #FFD166</span>
+        <span><span style="display:inline-block;width:18px;height:18px;background:#FFF9F4;border-radius:5px;vertical-align:middle;margin-right:8px;border:1px solid #eee"></span>背景 奶油 #FFF9F4</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>🔤 字体</h4>
+      <ul>
+        <li>中文：PingFang SC / 微软雅黑</li>
+        <li>数字：圆体感、加粗</li>
+        <li>标题 17–26px，正文 14–15px</li>
+        <li>圆角 16–20px，投影柔和</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🧩 组件</h4>
+      <ul>
+        <li>底部 Tab Bar（5 项）</li>
+        <li>宠物卡片 / 头像圆形</li>
+        <li>余额卡（渐变）</li>
+        <li>健康时间轴</li>
+        <li>套餐卡 / 列表行</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>关键页面原型稿（手机）</h3>
+  <div class="phones">
+    <!-- 登录 -->
+    <div class="phone">
+      <div class="screen">
+        <div class="scr-top"><span>9:41</span><span>🐾 萌宠会</span></div>
+        <div class="scr-title">欢迎来喵 🐾</div>
+        <div style="text-align:center;font-size:46px;margin:6px 0 14px">🐱🐶</div>
+        <div class="btn mint">微信一键登录</div>
+        <div class="btn ghost" style="margin-top:10px">QQ 登录</div>
+        <div class="btn ghost" style="margin-top:10px">手机号验证码登录</div>
+        <p style="font-size:11px;text-align:center;margin-top:12px;color:#aaa">登录即同意《用户协议》</p>
+      </div>
+    </div>
+    <!-- 我的宠物 -->
+    <div class="phone">
+      <div class="screen">
+        <div class="scr-top"><span>9:41</span><span>首页</span></div>
+        <div class="scr-title">我的毛孩子</div>
+        <div class="petcard"><div class="avatar">🐶</div><div><b>旺财</b><br><span style="font-size:12px;color:#6B635C">金毛 · 2岁 · 12kg</span></div></div>
+        <div class="petcard"><div class="avatar">🐱</div><div><b>咪咪</b><br><span style="font-size:12px;color:#6B635C">英短 · 1岁 · 4kg</span></div></div>
+        <div class="btn ghost">+ 添加宠物</div>
+        <div class="row"><span>会员余额</span><b style="color:#F4733A">¥320.00</b></div>
+        <div class="row"><span>我的积分</span><b style="color:#2FB3AA">1280</b></div>
+      </div>
+    </div>
+    <!-- 充值 -->
+    <div class="phone">
+      <div class="screen">
+        <div class="scr-top"><span>9:41</span><span>充值</span></div>
+        <div class="balance"><div style="font-size:12px;opacity:.9">当前余额</div><div class="big">¥320.00</div></div>
+        <div class="scr-title" style="font-size:15px">充值套餐</div>
+        <div class="field"><b>充 500 元</b> <span class="chip">送 50</span></div>
+        <div class="field"><b>充 1000 元</b> <span class="chip">送 150</span></div>
+        <div class="btn">微信支付充值</div>
+      </div>
+    </div>
+    <!-- 健康 -->
+    <div class="phone">
+      <div class="screen">
+        <div class="scr-top"><span>9:41</span><span>旺财·健康</span></div>
+        <div class="scr-title">健康记录</div>
+        <div class="health-item due"><b>⚠️ 驱虫提醒</b><br><span style="font-size:12px">距上次驱虫已 3 个月，请及时驱虫</span></div>
+        <div class="health-item warn"><b>🛁 洗澡</b><br><span style="font-size:12px">2026-08-10 · 下次 08-24</span></div>
+        <div class="health-item"><b>💉 疫苗</b><br><span style="font-size:12px">2026-06-01 · 下次 2026-12-01</span></div>
+        <div class="health-item"><b>💊 用药</b><br><span style="font-size:12px">2026-07-20</span></div>
+        <div class="btn ghost">+ 记录健康</div>
+      </div>
+    </div>
+  </div>
+  <div class="note">后台网页采用同色系但更克制：左侧菜单 + 数据表格 + 表单弹窗，侧重信息密度与操作效率（客户/宠物/充值/消费/提醒管理 + 数据看板）。</div>
+</section>
+
+<!-- ============ 5. 计划与成本 ============ -->
+<section id="s5">
+  <h2><span class="num">5</span>开发计划与成本评估</h2>
+  <p class="lead">以下为第一版（MVP）估算，按二线城市外包/团队均价测算，实际以合同为准。</p>
+
+  <h3>开发排期（约 9–10 周）</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">
+      <g>
+        <rect x="20" y="20" width="150" height="26" rx="6" fill="#FF8A5B"/><text x="95" y="38" fill="#fff" text-anchor="middle" font-weight="700">第1-2周 设计/基建</text>
+        <rect x="190" y="20" width="150" height="26" rx="6" fill="#4ECDC4"/><text x="265" y="38" fill="#fff" text-anchor="middle" font-weight="700">第3-4周 APP核心</text>
+        <rect x="360" y="20" width="150" height="26" rx="6" fill="#FFD166"/><text x="435" y="38" fill="#3A3531" text-anchor="middle" font-weight="700">第5-6周 后台+支付</text>
+        <rect x="530" y="20" width="150" height="26" rx="6" fill="#722ED1"/><text x="605" y="38" fill="#fff" text-anchor="middle" font-weight="700">第7周 积分/提醒</text>
+        <rect x="700" y="20" width="150" height="26" rx="6" fill="#5B8DEF"/><text x="775" y="38" fill="#fff" text-anchor="middle" font-weight="700">第8周 联调测试</text>
+        <rect x="870" y="20" width="110" height="26" rx="6" fill="#52C41A"/><text x="925" y="38" fill="#fff" text-anchor="middle" font-weight="700">第9-10周 上线</text>
+      </g>
+      <g fill="#6B635C">
+        <text x="20" y="80">设计稿/UI 规范 · 数据库建表 · 后端脚手架 · 登录(微信/QQ/短信)</text>
+        <text x="20" y="110">宠物增删改查 · 宠物档案 · 健康记录录入 · 健康时间轴</text>
+        <text x="20" y="140">后台客户/宠物管理 · 充值套餐 · 微信支付 · 消费扣款</text>
+        <text x="20" y="170">积分规则+流水 · 积分商城 · 消息提醒定时任务 · 推送</text>
+        <text x="20" y="200">前后端联调 · 真机测试 · 安全/性能 · 后台数据看板</text>
+        <text x="20" y="230">应用商店上架(安卓/iOS) · 后台部署 · 培训 · 验收</text>
+      </g>
+      <g stroke="#ddd" stroke-dasharray="3 3">
+        <line x1="20" y1="92" x2="980" y2="92"/>
+        <line x1="20" y1="122" x2="980" y2="122"/>
+        <line x1="20" y1="152" x2="980" y2="152"/>
+        <line x1="20" y1="182" x2="980" y2="182"/>
+        <line x1="20" y1="212" x2="980" y2="212"/>
+        <line x1="20" y1="242" x2="980" y2="242"/>
+      </g>
+    </svg>
+  </div>
+
+  <h3>团队配置与人天</h3>
+  <table class="cost">
+    <thead><tr><th>角色</th><th>人数</th><th>投入(人周)</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td>产品经理</td><td>1</td><td>全程</td><td>需求/原型/验收</td></tr>
+      <tr><td>UI 设计师</td><td>1</td><td>2–3</td><td>APP+后台视觉</td></tr>
+      <tr><td>Flutter 工程师</td><td>1–2</td><td>7–8</td><td>双端 APP</td></tr>
+      <tr><td>后端工程师</td><td>1–2</td><td>7–8</td><td>API/数据库/支付</td></tr>
+      <tr><td>前端(后台)</td><td>1</td><td>4–5</td><td>Vue 管理后台</td></tr>
+      <tr><td>测试/QA</td><td>1</td><td>2–3</td><td>功能/真机测试</td></tr>
+    </tbody>
+  </table>
+
+  <h3>成本估算（人民币，MVP 版）</h3>
+  <table class="cost">
+    <thead><tr><th>项目</th><th>说明</th><th>估算费用</th></tr></thead>
+    <tbody>
+      <tr><td>设计费</td><td>UI/交互/切图</td><td>1.5 – 3 万</td></tr>
+      <tr><td>APP 开发</td><td>Flutter 双端（MVP 9 功能）</td><td>6 – 10 万</td></tr>
+      <tr><td>后台开发</td><td>Vue 管理后台 + 数据看板</td><td>3 – 5 万</td></tr>
+      <tr><td>后端/接口</td><td>NestJS + 数据库 + 支付对接</td><td>5 – 8 万</td></tr>
+      <tr><td>测试/上线</td><td>QA + 商店上架 + 部署</td><td>1.5 – 3 万</td></tr>
+      <tr><td>第三方/年费</td><td>服务器/域名/SSL/短信/推送/微信商户</td><td>0.8 – 1.5 万/年</td></tr>
+      <tr class="total"><td>合计（开发）</td><td>第一版 MVP</td><td>约 17 – 30 万</td></tr>
+    </tbody>
+  </table>
+  <div class="note">说明：若采用自建团队长期制，年化成本更高但可控；若按人天外包（约 1500–2500 元/人天）亦可折算。iOS 上架需苹果开发者账号（¥688/年）；微信支付需企业商户资质。</div>
+
+  <h3>第一版必做 vs 后续扩展</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4>✅ 第一版（本次）</h4>
+      <p style="font-size:13px">登录注册 · 添加宠物 · 宠物档案 · 健康记录 · 充值余额 · 消费扣款 · 积分系统 · 后台管理 · 消息提醒</p>
+    </div>
+    <div class="card">
+      <h4>🚀 第二版（扩展）</h4>
+      <p style="font-size:13px">宠物商城（用品售卖）· 优惠券体系 · 员工端 App · 数据报表/经营分析 · 会员等级权益 · 美团/抖音团购接入</p>
+    </div>
+  </div>
+
+  <h3>建议落地路径</h3>
+  <ul>
+    <li><b>阶段 0（本周）：</b>确认品牌名、配色、APP 图标；准备微信开放平台/商户、短信、服务器资质。</li>
+    <li><b>阶段 1：</b>按本文档出高保真设计 + 建库 + 后端骨架，先打通登录与宠物档案。</li>
+    <li><b>阶段 2：</b>充值+消费+积分，跑通「余额变动→消息提醒」闭环。</li>
+    <li><b>阶段 3：</b>后台管理 + 健康提醒定时任务，真机联调后上架。</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="footer">
+  🐾 萌宠会 · 宠物店会员管理平台 第一版设计方案 · 由 WorkBuddy 生成 · 仅作规划评审，落地以正式开发文档为准
+</div>
+
+</body>
+</html>
